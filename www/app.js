@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "102";
+  var APP_VERSION = "103";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -3954,6 +3954,7 @@
     }
     html += '<div class="btnrow"><button class="btn secondary block" id="pro-restore" type="button">Restore Purchases</button></div>' +
       '<p class="muted small pro-note">' + (proStoreAvailable() ? "" : "Subscriptions aren't open yet — the Pro products are still being set up in the App Store and Google Play. Check back soon.") + '</p>' +
+      '<p class="muted small" style="text-align:center"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a> · <a href="https://rickdemers.com/privacy/" target="_blank" rel="noopener">Privacy Policy</a></p>' +
       '<div class="btnrow"><button class="btn block" data-close type="button">Done</button></div></div>';
     return html;
   }

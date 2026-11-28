@@ -788,7 +788,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 102"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 103"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1758,7 +1758,10 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("paywall carries the grandfathered-rate line", pwFree.indexOf("Subscribe now and your rate never goes up") !== -1);
   check("paywall has a Restore Purchases button", pwFree.indexOf("Restore Purchases") !== -1);
   check("paywall never mentions a free trial", !/trial/i.test(pwFree));
-  check("paywall has no links out of the app", pwFree.indexOf("<a ") === -1 && pwFree.indexOf("youtube") === -1 && pwFree.indexOf("http") === -1);
+  // 3.1.2 (Nov 28, 2026): the paywall must link out to the Terms of Use
+  // and the Privacy Policy, and nowhere else.
+  var pwLinks = (pwFree.match(/href="[^"]*"/g) || []).map(function (m) { return m.slice(6, -1); });
+  check("paywall links out only to Terms of Use and Privacy Policy", pwLinks.length === 2 && pwLinks.indexOf("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") !== -1 && pwLinks.indexOf("https://rickdemers.com/privacy/") !== -1 && pwFree.indexOf("youtube") === -1);
   check("web preview: the store is not available", R.proStoreAvailable() === false);
   check("web preview: the paywall says subscriptions aren't open yet", pwFree.indexOf("aren't open yet") !== -1);
   R.openProPaywall(); await sleep(20);
@@ -1993,7 +1996,9 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   const todayLocal = (function () { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
   const spreadDates = builtTasks.filter((t) => t.nextDueDate).map((t) => t.nextDueDate);
   check("spread first dues land on the chosen maintenance day", spreadDates.filter((d) => d !== todayLocal).every((d) => new Date(d + "T12:00:00").getDay() === 1));
-  check("spread first dues land inside 90 days", spreadDates.every((d) => d <= isoPlus(90)));
+  // Spread deals jobs over days 0-89, then nudges each forward to the next
+  // chosen maintenance day (up to 6 days), so the bound is 90 + 6.
+  check("spread first dues land inside 90 days plus the maintenance-day nudge", spreadDates.every((d) => d <= isoPlus(96)));
   const planRes2 = R.buildPlan(rig, cGas);
   check("building the same plan twice adds nothing", planRes2.added === 0 && planRes2.skipped === gated2.length);
   // First-due math, direct.
@@ -3021,13 +3026,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 102") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 103") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 102") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 103") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
