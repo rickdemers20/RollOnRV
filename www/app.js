@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "104";
+  var APP_VERSION = "105";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -3434,7 +3434,28 @@
     var now = new Date();
     return out.filter(function (n) { return n.at > now; });
   }
+  // The phone only shows notices if the app has asked permission — iOS and
+  // Android show the system prompt once, and later calls just report the
+  // current status, so asking on every schedule pass is safe. Before this
+  // wrapper existed the app planned notices but never asked, so none ever
+  // appeared on the phone.
   function scheduleReminders() {
+    if (!isNative) return;
+    var LN = null;
+    try {
+      LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    } catch (e) { LN = null; }
+    if (!LN) return;
+    var asked = false;
+    try {
+      if (LN.requestPermissions) {
+        var p = LN.requestPermissions();
+        if (p && typeof p.then === "function") { asked = true; p.then(scheduleRemindersNow, scheduleRemindersNow); }
+      }
+    } catch (e) {}
+    if (!asked) scheduleRemindersNow();
+  }
+  function scheduleRemindersNow() {
     if (!isNative) return;
     try {
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;

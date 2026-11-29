@@ -764,3 +764,9 @@ Verified on Rick's phone Nov 28, 2026 ~11:20 CT (his screenshot of the More tab)
 ## Build 104 — Rig numbers card moved up (Nov 29, 2026)
 
 Rick asked for "Your rig, your numbers" (odometer, generator hours, tire pressures) to sit between the search bar and the "Start the walk-around" card. Pure DOM reorder in www/index.html — the card moves up from below Trips; no logic, IDs, or handlers touched, so Schedule and Focus modes both keep working (both only fill #home-numbers / #home-nextup contents). APP_VERSION 103 → 104; Xcode build 59 → 60; the three hardcoded build-number test expectations updated. Suite 944 passed, 0 failed. Build 59 stays in review untouched; this rides with the next build.
+
+Build 60 (stamp 104) VERIFIED in App Store Connect Nov 29, 2026 ~08:43 CT: id ff5ab157-32ad-4741-be4f-f240904bdf2f, VALID, uploaded 06:50 CT. Export compliance set via API (PATCH /v1/builds/{id}, usesNonExemptEncryption=false, verified on re-GET) — Rick's "Determine Compliance Requirements" screen in ASC is answered; no action needed from him. TestFlight-ready; build 59's review untouched.
+
+## Build 105 — Ask the phone for notification permission (Nov 29, 2026)
+
+Rick never saw a notification-permission prompt: the app planned due-task notices (LocalNotifications) but never called requestPermissions, so iOS never delivered any. Fix: scheduleReminders() now asks permission first (system prompt shows once; later calls just report status), then schedules as before; the no-requestPermissions fallback still schedules directly. APP_VERSION 104 → 105; Xcode build 60 → 61; new test asserts the permission ask happens (suite 945 passed, 0 failed). Build 59 stays in review untouched; build 60 stays in TestFlight until 61 lands.

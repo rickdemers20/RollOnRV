@@ -788,7 +788,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 104"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 105"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1691,11 +1691,12 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#rm-when").value = "before"; doc.querySelector("#rm-when").dispatchEvent(new window.Event("change", { bubbles: true })); await sleep(20);
   check("picking 'the day before' saves it", R.store().settings.reminderWhen === "before");
   // Native scheduling: the plan reaches the phone's notification plugin.
-  const lnCalls62 = { scheduled: null, cancelled: 0 };
+  const lnCalls62 = { scheduled: null, cancelled: 0, asked: 0 };
   win2.Capacitor.Plugins.LocalNotifications = {
     schedule: function (opts) { lnCalls62.scheduled = opts.notifications; return Promise.resolve({}); },
     cancelAll: function () { lnCalls62.cancelled++; return Promise.resolve(); },
     checkPermissions: function () { return Promise.resolve({ display: "granted" }); },
+    requestPermissions: function () { lnCalls62.asked++; return Promise.resolve({ display: "granted" }); },
   };
   R2.store().settings.reminderHour = 23; R2.store().settings.reminderWhen = "due"; R2.store().settings.remindersOn = true;
   const rig2_62 = R2.activeRig();
@@ -1704,6 +1705,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   R2.store().tasks.push(R2.newTask({ rigId: rig2_62.id, title: "Native pro", category: "Tires", nextDueDate: isoPlus62(20), needsPro: true }));
   R2.store().tasks.push(R2.newTask({ rigId: rig2_62.id, title: "Native old", category: "Tires", nextDueDate: isoPlus62(-2) }));
   R2.scheduleReminders(); await sleep(50);
+  check("the app asks the phone for notification permission", lnCalls62.asked >= 1);
   check("scheduling clears the old notices first", lnCalls62.cancelled >= 1);
   check("the phone gets one digest for the two same-day jobs", !!lnCalls62.scheduled && lnCalls62.scheduled.some(function (n) { return n.body.indexOf("Native A") !== -1 && n.body.indexOf("Native B") !== -1; }));
   check("the phone gets the book-ahead for the pro job", !!lnCalls62.scheduled && lnCalls62.scheduled.some(function (n) { return n.title.indexOf("time to book") === 11 && n.body.indexOf("Native pro") !== -1; }));
@@ -3026,13 +3028,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 104") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 105") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 104") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 105") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
