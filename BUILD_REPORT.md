@@ -758,3 +758,9 @@ Rick's screenshot, night mode: the active Schedule pill was a pale cream slab on
 ## Build 103 — Paywall Terms + Privacy links (Nov 28, 2026)
 
 Apple rejected v1.0 build 58 (Guideline 3.1.2): auto-renewable subscriptions with no Terms of Use (EULA) link in the App Store description. The metadata fix (Apple's standard EULA link appended to the en-US description via the ASC API) rides with this build: the Pro paywall now carries Terms of Use (Apple's standard EULA) and Privacy Policy links, so a human reviewer doesn't flag the paywall next. APP_VERSION 102 → 103; Xcode build 58 → 59. Tests: 944 passed, 0 failed (paywall-links and build-number tests updated; spread test bound corrected to 90 days plus the 6-day maintenance-day nudge, app logic untouched).
+
+Verified on Rick's phone Nov 28, 2026 ~11:20 CT (his screenshot of the More tab): build 103 stamp shown, Pro Monthly active since Thu Nov 19, 2026 — sandbox purchase persisted across the build 59 update. The More-tab Import tasks (CSV) button reads a simple "task, category, due date" file — tasks only, not equipment rows.
+
+## Build 104 — Rig numbers card moved up (Nov 29, 2026)
+
+Rick asked for "Your rig, your numbers" (odometer, generator hours, tire pressures) to sit between the search bar and the "Start the walk-around" card. Pure DOM reorder in www/index.html — the card moves up from below Trips; no logic, IDs, or handlers touched, so Schedule and Focus modes both keep working (both only fill #home-numbers / #home-nextup contents). APP_VERSION 103 → 104; Xcode build 59 → 60; the three hardcoded build-number test expectations updated. Suite 944 passed, 0 failed. Build 59 stays in review untouched; this rides with the next build.
