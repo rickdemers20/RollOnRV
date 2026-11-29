@@ -770,3 +770,9 @@ Build 60 (stamp 104) VERIFIED in App Store Connect Nov 29, 2026 ~08:43 CT: id ff
 ## Build 105 — Ask the phone for notification permission (Nov 29, 2026)
 
 Rick never saw a notification-permission prompt: the app planned due-task notices (LocalNotifications) but never called requestPermissions, so iOS never delivered any. Fix: scheduleReminders() now asks permission first (system prompt shows once; later calls just report status), then schedules as before; the no-requestPermissions fallback still schedules directly. APP_VERSION 104 → 105; Xcode build 60 → 61; new test asserts the permission ask happens (suite 945 passed, 0 failed). Build 59 stays in review untouched; build 60 stays in TestFlight until 61 lands.
+
+Build 61 (stamp 105) VERIFIED in App Store Connect Nov 29, 2026 ~09:27 CT: id cf436991-da3e-4f27-9056-5e9bf0634a93, VALID, uploaded 09:25 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET) — Rick's "Determine Compliance Requirements" screen for build 61 is answered; no action needed from him. TestFlight-ready; build 59's review untouched.
+
+## Build 106 — Jacks before slides in the departure checklists (Nov 29, 2026)
+
+Rick (from the campground, packing up): "Jacks up, pads stowed" belongs above "Slides in · awning in · antenna down". Reordered the Outside group in Before You Roll, and the same pair in Departure Tear-Down so both leaving lists match. Built-in lists render straight from the template, so existing installs pick the new order up and in-progress runs keep their checks (keyed by item id). APP_VERSION 105 → 106; Xcode build 61 → 62; tests 945/0. NOTE for the KDP final pass (after the app is live): the printed logbook's checklist pages still carry the old order — update them there before listing.

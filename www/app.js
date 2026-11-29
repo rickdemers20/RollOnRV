@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "105";
+  var APP_VERSION = "106";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1254,8 +1254,8 @@
           { id: "tires", label: "Tire pressures to placard", psi: true },
           { id: "lugs", label: "Lug nuts torqued" },
           { id: "lights", label: "Lights, leaks & walk-around" },
-          { id: "slides", label: "Slides in · awning in · antenna down" },
           { id: "jacks", label: "Jacks up, pads stowed" },
+          { id: "slides", label: "Slides in · awning in · antenna down" },
           { id: "toad", label: "Toad hooked up — tow bar, cables, lights, brakes" },
           { id: "flattow", label: "Toad in flat tow mode" }
         ]},
@@ -1305,8 +1305,8 @@
     {
       id: "departure", name: "Departure Tear-Down", sub: "Leaving the site — leave nothing behind", groups: [
         { name: "Outside", items: [
-          { id: "slidesin", label: "Slides in, awning in, antenna down" },
           { id: "jacksup", label: "Jacks up, pads picked up" },
+          { id: "slidesin", label: "Slides in, awning in, antenna down" },
           { id: "chocks2", label: "Chocks picked up" },
           { id: "walk", label: "Walk the site — nothing left behind" }
         ]},
