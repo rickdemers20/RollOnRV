@@ -782,3 +782,7 @@ Build 62 (stamp 106) VERIFIED in App Store Connect Nov 29, 2026 ~12:45 CT: id 89
 ## Build 107 — Soft Freeze Prep list + bypass reminder on arrival (Nov 29, 2026)
 
 Rick (voice call, doing the procedure): add the soft-freeze procedure to the app, plus a reminder to reopen the water heater bypass once setting up. New built-in checklist "Soft Freeze Prep" (7 items: forecast check, blowout 30–40 PSI with low points open, heater drained + bypass on, antifreeze in traps & toilet bowl, outside shower & washer lines cleared, washer fill & drain, furnace on low if a hard freeze is forecast) sitting next to Winterize. Arrival Set-Up gained "Water heater bypass open, tank filling" in Hookups, right after the water hookup — the every-setup reminder, so the heater never runs dry after a blowout. APP_VERSION 106 → 107; Xcode build 62 → 63; tests 945/0.
+
+## Build 108 — Bypass/plug check on Before You Roll (Nov 29, 2026)
+
+Rick (voice call, after reopening the bypass himself): the before-you-go list should confirm the water heater bypass is open and the drain plug is in, so he never heads out with it still closed from a soft-freeze prep. Added "Water heater bypass open, drain plug in" to the Water group of Before You Roll (now 20 items; test count expectations updated 19→20, plus 20→21 where a custom item is added). APP_VERSION 107 → 108; Xcode build 63 → 64; tests 945/0. NOTE for the KDP final pass (after the app is live): the printed logbook's checklist pages still carry the old order/counts — update them there before listing.

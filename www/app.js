@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "107";
+  var APP_VERSION = "108";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1268,7 +1268,8 @@
         ]},
         { name: "Water", items: [
           { id: "sanitize", label: "Water system sanitized" },
-          { id: "fillwater", label: "Fresh water tank filled" }
+          { id: "fillwater", label: "Fresh water tank filled" },
+          { id: "heaterplug", label: "Water heater bypass open, drain plug in" }
         ]},
         { name: "Inside", items: [
           { id: "fridge", label: "Fridge latched, mode set" },
