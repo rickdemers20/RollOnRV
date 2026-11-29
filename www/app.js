@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "106";
+  var APP_VERSION = "107";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1291,6 +1291,7 @@
         { name: "Hookups", items: [
           { id: "power2", label: "Shore power plugged in, breaker on" },
           { id: "water2", label: "Water hose connected, pressure checked" },
+          { id: "bypass", label: "Water heater bypass open, tank filling" },
           { id: "sewer2", label: "Sewer hose connected, valves closed" },
           { id: "propane2", label: "Propane on for fridge & water heater" }
         ]},
@@ -1345,6 +1346,23 @@
           { id: "batteries", label: "Batteries charged, disconnect off" },
           { id: "dry", label: "Dry goods out, moisture absorbers in" },
           { id: "propanew", label: "Propane off at the tank" }
+        ]}
+      ]
+    },
+    {
+      id: "softfreeze", name: "Soft Freeze Prep", sub: "A light dip near freezing — rig still in use", groups: [
+        { name: "Check", items: [
+          { id: "sfforecast", label: "Forecast checked — dip only, or a real hard freeze?" }
+        ]},
+        { name: "Water", items: [
+          { id: "sfblow", label: "Blow the lines out — 30 to 40 PSI, low points open" },
+          { id: "sfheater", label: "Water heater drained, bypass on" },
+          { id: "sftraps", label: "Antifreeze in every drain trap & the toilet bowl" },
+          { id: "sfshower", label: "Outside shower & washer lines cleared" },
+          { id: "sfwasher", label: "Washer run through a fill & drain" }
+        ]},
+        { name: "Heat", items: [
+          { id: "sffurnace", label: "Furnace on low if a hard freeze is forecast" }
         ]}
       ]
     },

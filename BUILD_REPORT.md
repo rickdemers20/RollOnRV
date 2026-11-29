@@ -776,3 +776,9 @@ Build 61 (stamp 105) VERIFIED in App Store Connect Nov 29, 2026 ~09:27 CT: id cf
 ## Build 106 — Jacks before slides in the departure checklists (Nov 29, 2026)
 
 Rick (from the campground, packing up): "Jacks up, pads stowed" belongs above "Slides in · awning in · antenna down". Reordered the Outside group in Before You Roll, and the same pair in Departure Tear-Down so both leaving lists match. Built-in lists render straight from the template, so existing installs pick the new order up and in-progress runs keep their checks (keyed by item id). APP_VERSION 105 → 106; Xcode build 61 → 62; tests 945/0. NOTE for the KDP final pass (after the app is live): the printed logbook's checklist pages still carry the old order — update them there before listing.
+
+Build 62 (stamp 106) VERIFIED in App Store Connect Nov 29, 2026 ~12:45 CT: id 897f4dce-3a6a-4685-a622-491d8006e013, VALID, uploaded 12:41 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET) — no action needed from Rick. TestFlight-ready; build 59's review untouched.
+
+## Build 107 — Soft Freeze Prep list + bypass reminder on arrival (Nov 29, 2026)
+
+Rick (voice call, doing the procedure): add the soft-freeze procedure to the app, plus a reminder to reopen the water heater bypass once setting up. New built-in checklist "Soft Freeze Prep" (7 items: forecast check, blowout 30–40 PSI with low points open, heater drained + bypass on, antifreeze in traps & toilet bowl, outside shower & washer lines cleared, washer fill & drain, furnace on low if a hard freeze is forecast) sitting next to Winterize. Arrival Set-Up gained "Water heater bypass open, tank filling" in Hookups, right after the water hookup — the every-setup reminder, so the heater never runs dry after a blowout. APP_VERSION 106 → 107; Xcode build 62 → 63; tests 945/0.
