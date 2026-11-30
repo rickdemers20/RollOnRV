@@ -201,6 +201,9 @@ a.pill{ color:var(--ink); text-decoration:none; margin-left:0; }
   display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom);
 }
 #tabbar .tabs{ display:flex; width:100%; max-width:640px; }
+/* While the keyboard is up the fixed bar would ride above it and leave
+   a gap (Nov 30) — the bar steps aside until the field is left. */
+body.kb-open #tabbar{ display:none; }
 .tab{
   flex:1; background:none; border:none; padding:.55rem 0 .6rem;
   font-family:var(--sans); font-size:.72rem; font-weight:700; color:var(--ink-soft);

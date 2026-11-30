@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 123"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 124"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1190,6 +1190,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the trip row shows miles and money", doc.querySelector("#trips-list").textContent.includes("300 miles") && doc.querySelector("#trips-list").textContent.includes("$241.00"));
   R.showScreen("home"); await sleep(20);
   check("the Home trips card shows the latest trip", doc.querySelector("#home-trips").textContent.includes("Test Smokies run") && doc.querySelector("#home-trips").textContent.includes("$241.00"));
+
 
 
 
@@ -3053,13 +3054,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 123") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 124") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 123") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 124") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3402,6 +3403,24 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   R.openFixSheet(costFix.id); await sleep(20);
   doc.querySelector("#fx-delete").click(); await sleep(20);
   check("the cost fix is taken back out", !R.fixesFor(rig104).some(function (f) { return f.title === "Test cost fix"; }));
+
+  /* ---- 105. Tab bar steps aside for the keyboard (v124) ---- */
+  console.log("== 105. keyboard tab bar ==");
+  // Nov 30 (Rick, screenshot): searching on Home lifts the fixed tab
+  // bar above the keyboard and leaves a gap. While a field holds the
+  // keyboard the bar hides; it returns when the field is left.
+  check("the keyboard rule hides the bar", /body\.kb-open #tabbar\{\s*display:\s*none/.test(css));
+  // An earlier section may have left a field focused — start clean.
+  if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+  doc.body.dispatchEvent(new window.Event("focusout", { bubbles: true })); await sleep(20);
+  check("the tab bar starts in place", !doc.body.classList.contains("kb-open"));
+  var kbField = doc.querySelector("#home-search");
+  kbField.focus();
+  kbField.dispatchEvent(new window.Event("focusin", { bubbles: true })); await sleep(20);
+  check("focusing a field steps the bar aside", doc.body.classList.contains("kb-open"));
+  kbField.blur();
+  kbField.dispatchEvent(new window.Event("focusout", { bubbles: true })); await sleep(20);
+  check("leaving the field brings the bar back", !doc.body.classList.contains("kb-open"));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

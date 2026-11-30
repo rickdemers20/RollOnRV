@@ -786,3 +786,239 @@ Rick (voice call, doing the procedure): add the soft-freeze procedure to the app
 ## Build 108 — Bypass/plug check on Before You Roll (Nov 29, 2026)
 
 Rick (voice call, after reopening the bypass himself): the before-you-go list should confirm the water heater bypass is open and the drain plug is in, so he never heads out with it still closed from a soft-freeze prep. Added "Water heater bypass open, drain plug in" to the Water group of Before You Roll (now 20 items; test count expectations updated 19→20, plus 20→21 where a custom item is added). APP_VERSION 107 → 108; Xcode build 63 → 64; tests 945/0. NOTE for the KDP final pass (after the app is live): the printed logbook's checklist pages still carry the old order/counts — update them there before listing.
+
+Builds 63 (stamp 107) and 64 (stamp 108) VERIFIED in App Store Connect Nov 29, 2026 ~15:05 CT: 63 id f2d5a840-0e75-4a91-9526-eb9f3f7b3b02, 64 id 7adc4284-ba2b-4d63-be40-2594a340687a, both VALID. Export compliance was unset on both — set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET). TestFlight-ready; build 59's review untouched.
+
+## Build 109 — Sanitize Water System checklist + bleach dose calculator (Nov 30, 2026)
+
+Rick asked for a home way to sanitize the fresh-water system (plain unscented bleach, 1/4 cup per 15 gal, sit 4 hours) and whether it belongs in the app. New built-in checklist "Sanitize Water System" (9 items: filter out, bypass open so the heater sanitizes too, dose, dilute, fill, run every tap, sit 4 hours, drain/flush, baking-soda rinse) sitting next to Winterize/De-Winterize. The 6-month "Sanitize Fresh Water System" reminder job was already in the plans, so no new job was needed. Calculator (Rick's idea, built his way): rig form gains "Fresh water tank (gallons)" stored as freshGal on the rig (same pattern as tire pressures); the dose step and the print sheet then show the rig's own numbers (75 gal → 1¼ cups bleach, 10 fl oz; 5 cups baking soda for the rinse), with the ratio printed for rigs with no size entered. Pure sanitizeDose()/fracCup() functions, exposed on R for tests. APP_VERSION 108 → 109; Xcode build 64 → 65; three hardcoded build-number test expectations updated 108→109; tests 953/0. CI run 46379588801 success.
+
+Build 65 (stamp 109) VERIFIED in App Store Connect Nov 30, 2026 ~02:25 CT: id 08934d46-4a93-480f-9cbf-a0e2ff6442db, VALID, uploaded 02:18 CT. Export compliance set via API (PATCH /v1/builds/{id}, usesNonExemptEncryption=false, verified on re-GET) — no action needed from Rick. TestFlight-ready; build 59's review untouched.
+
+## Build 110 — Clean the Holding Tanks checklist, GEO method (Nov 30, 2026)
+
+Rick: home solution for cleaning black/grey tanks + sensors. Investigated: the GEO method (Charles Bruni, 1980s) — Calgon water softener + Dawn/laundry detergent, drive sloshes it; Tiffin's sensor procedure is the same 1-cup-each mix. New built-in checklist "Clean the Holding Tanks" (8 items: dump black first then grey, valves closed, mix + pour through toilet with 5–10 gal behind it, Calgon down the kitchen sink for grey, drive 30–60 min or soak overnight, dump + flush till clear, sensor check with the honest caveat that still-wrong-after-two-cleanings means wiring). No calculator: the dose is flat (1 cup each) for any normal-size tank, so one would be fake precision. No bleach in the recipe — the old formula used it, but it dries out toilet/valve seals. The "Black Tank Treatment & Flush", "Gray Tank Clean & Deodorize", and "Clean Black Tank Sensors" reminder jobs were already in the plans. APP_VERSION 109 → 110; Xcode build 65 → 66; build-number test expectations updated to 110; tests 956/0. CI run 46380130858 success.
+
+Build 66 (stamp 110) VERIFIED in App Store Connect Nov 30, 2026 ~02:25 CT: id a171f533-60a1-4206-853e-d2f7458c9edf, VALID, uploaded 02:21 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET) — Rick's "Determine Compliance Requirements" screen is answered; no action needed from him. TestFlight-ready; build 59's review untouched.
+
+NOTE for the KDP final pass (after the app is live): add both new lists to the book's checklist pages (8 → 10 lists) + enrich the sanitize/waste/sensor task pages with the recipes; slim the book to ~165 pages per Rick's Nov 30 decision (monthly check+log combined, journal 40→30 stays, tow 10→6 pp; keep all 58 task pages + all checklists). Details in printed-logbook-contents-outline.md.
+
+## Build 111 — Bowl-seal guidance (both remedies) + tips for the two new lists (Nov 30, 2026)
+
+Rick's friend recommended Thetford toilet-seal lube; Rick asked for home remedies, thoughts, and whether to add it to the app — then decided both remedies go in, because some people like the convenience of a pour-in bottle and some get grossed out reaching in. Verified first: Dometic names silicone spray for the 310 and both makers bar petroleum products (they ruin the rubber), so the silicone-based Thetford conditioner is fine on a Dometic, and the home equivalent is silicone plumber's grease on a gloved finger. Added a per-job guidance block on "Inspect and Lubricate Bowl Seal" (clean the groove, vinegar rag for scale, press the seal down + hot-tap-water test, then grease OR pour-in conditioner; no petroleum jelly, bleach, or abrasives). Rick then said to add both new items to tips too: sharpened the existing sanitize tip with the real numbers (1/4 cup per 15 gal, 4-hour dwell), added a GEO-method tip, and added a bowl-seal tip carrying both remedies. Guidance count 36 → 37, tips 224 → 226 (also fixed the tips-uniqueness check, which compared against a hardcoded 224). APP_VERSION 110 → 111; Xcode build 66 → 67; build-number test expectations updated; tests 957/0. CI run 46384891331 success.
+
+Build 67 (stamp 111) VERIFIED in App Store Connect Nov 30, 2026 ~02:58 CT: id df928d76-7514-481e-969d-3336c11d8ee9, VALID, uploaded 02:54 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET) — no action needed from Rick. TestFlight-ready; build 59's review untouched.
+
+## Build 112 — Stuck-window remedy + slide-seal care (Nov 30, 2026)
+
+Rick's own windows stuck shut. Verified remedy first (Airstream + Practical Caravan): never force a stuck window (tears the seal / cracks the glass); silicone lubricant where glass meets seal, soak, credit card around the gasket, lift both handles evenly; no WD-40, no petroleum jelly on rubber. Prevention: wash seals, wipe on 303 or silicone; sliders: clean track + silicone. Added a guidance block on "Inspect Window & Door Seals" (that job had none) and a window tip. Slide seals got the same treatment: existing slide-seal guidance sharpened to name 303/silicone + "never force the room," plus a slide-seal tip. Guidance count 37 → 38, tips 226 → 228. Rick owns the 3-IN-ONE RVcare Trio from his OLD rig and chose to KEEP the generic 303 wording in the app rather than name the trio. Also fixed 3 stale build-number test expectations (111 → 112) that failed the first run. APP_VERSION 111 → 112; Xcode build 67 → 68; tests 959/0. CI run 46387365982 success.
+
+Build 68 (stamp 112) VERIFIED in App Store Connect Nov 30, 2026 ~03:24 CT: id 629f1783-100b-4b92-9260-016725f09869, VALID, uploaded 03:13 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET). TestFlight-ready; build 59's review untouched. Follow-up: Newmar's Bay Star guide (rig-pack research, same night) tightened the slide wording further in build 69 — 303 on the seals only, silicone/grease off the slide mechanism.
+
+## Build 113 — Slide wording tightened to Newmar's rule (Nov 30, 2026)
+
+Rig-pack research proved build 68's slide wording imprecise: Newmar's Bay Star guide directs 303 Protectant on the slide-room seals but prohibits silicone, grease, and WD-40 on the slide mechanism (drive mechanisms need no lubrication; LPS 1 only if desired). Tightened the slide-seals guidance block and the slide-seal tip to Newmar's rule — 303 on the seals only, grease/silicone/WD-40 off the tubes and chains, mechanism needs no lubrication. Window guidance and window tip untouched. APP_VERSION 112 → 113; Xcode build 68 → 69; build-number test expectations updated to 113; tests 959/0. CI run 46390325869 success. (First push attempt's output drain timed out; read-only checks showed remote HEAD still on build 68, so a clean foreground re-push landed commit 5522b74e.)
+
+Build 69 (stamp 113) VERIFIED in App Store Connect Nov 30, 2026 ~05:20 CT: id 4fc4f693-c232-4232-8a04-de9be47e68c7, VALID, uploaded 03:33 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET) — the verify69 background loop's log was lost to /tmp clearing, so verification was redone manually from the ASC API. TestFlight-ready; build 59's review untouched.
+
+## Build 114 — Per-job videos: YouTube + Rumble search, save a link on the job (Nov 30, 2026)
+
+Rick: people research jobs on video, and RVKeeper links generic videos to tasks. Decided: no prescribed generic links — each job sheet gets a "See it done" block with a YouTube search and a Rumble search (both doors: Rick prefers Rumble's platform but its RV-maintenance library is thin — Cummins/Onan's own videos and the how-to crowd publish on YouTube, verified by search Nov 30 — so Rumble-only would have starved the feature) plus a save-a-link field that accepts YouTube or Rumble links, stored on the task, on the device only, with Watch and Remove. The search opens outside the app, so the owner's own account session applies and they can use each platform's own Save too; the app's save pins one video to the job itself. Query is the job title + RV + the rig's year/make/model when known. Links are validated to YouTube/Rumble hosts only (javascript: and other sites refused). Guidance boxes keep no links out, per the standing test. Also in this build: the sharpened maker-channel tip ("YouTube is full of fix-it videos. Trust the maker's own channel first — search the maker and your model — because a generic video can contradict your manual, and the manual wins."), tips 228 → 229. APP_VERSION 113 → 114; Xcode build 69 → 70; build-number test expectations updated to 114; tests 979/0 (20 new checks, section 95). CI run 46408756683 success.
+
+Build 70 (stamp 114) VERIFIED in App Store Connect Nov 30, 2026 ~05:32 CT: id cf244f32-3dc0-466a-96db-70e799f94878, VALID, uploaded 05:31 CT. Export compliance set via API (PATCH, usesNonExemptEncryption=false, verified on re-GET). TestFlight-ready; build 59's review untouched.
+
+## Build 115 — Guide teaches the new work (Nov 30, 2026)
+
+Rick: "All these changes will go on our sale pitch and instructions." The
+pitch (App Store description) is HELD until build 59 clears review — it
+must describe the build under review, and the new features are not in 59.
+The draft lives in pitch-and-guide-draft.md. The instructions went in now:
+the in-app "How to use this app" guide gains card 6's sentence naming
+Soft Freeze Prep, Sanitize Water System (dose from the fresh-tank size),
+and Clean the Holding Tanks (GEO); new card 20 "See it done" (YouTube +
+Rumble search, save the video you trust, maker's own channel first,
+manual wins, search opens signed in as the owner); new card 21
+"Reminders" (one permission ask, morning digest, Reminders sheet shows
+what is scheduled and whether notifications are allowed). Guide 19 → 21
+cards; test counts updated in both places; new section 96 checks the
+guide text. APP_VERSION 114 → 115; Xcode build 70 → 71; tests 985/0.
+CI run 46411606173 success.
+
+Build 71 (stamp 115) VERIFIED in App Store Connect Nov 30, 2026 ~05:59 CT:
+id 3786bf01-69dc-461f-bcc6-e56965ed1890, VALID, uploaded 05:57 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET; /tmp/patch_build.py was wiped by a second /tmp
+clearing and recreated — durable copy now at tools/patch_build.py).
+TestFlight-ready; build 59's review untouched.
+
+## Build 116 — Parts & warranties tracking (Nov 30, 2026)
+
+Rick: "Start on parts & warranty." The paywall has promised "parts &
+warranty tracking" since the first submission and it was the one Pro
+promise with nothing behind it — now it is true. New Pro screen "Parts
+& warranties" (More → Parts & warranties, Pro-gated like the Vault):
+per-rig list of parts already on the rig — name, part number, cost,
+date bought, warranty runs-out date, where bought, note. Warranty
+status mirrors the Vault's flagging (expired / ends within 30 days /
+covered / no date), "Needs attention" group first. Add/edit/delete via
+a sheet in the Vault's pattern; no photo (the receipt photo lives in
+the Vault). "Parts to get" is untouched — it is the shopping list for
+what you still need to buy. Guide card 22 teaches it; night-button
+count test 13 → 14 for the new screen; new section 97. APP_VERSION
+115 → 116; Xcode build 71 → 72; tests 998/0. CI run 46419817238
+success. The equipment register (Rick's private 48-row list) is still
+separate future work — this screen ships empty for everyone, and his
+list stays his own to enter. Ownership report unchanged in this build.
+
+Build 72 (stamp 116) VERIFIED in App Store Connect Nov 30, 2026 ~06:43
+CT: id 8a0b9d5f-9e24-43a7-acc3-5153234f00ab, VALID, uploaded 06:41 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET, durable script tools/patch_build.py).
+TestFlight-ready; build 59's review untouched.
+
+## Build 117 — Vault photos open large (Nov 30, 2026)
+
+Rick sent a screenshot of the Vault sheet for his "Model numbers and
+serial numbers" document and asked how to view a large copy — then
+plainly: "I can't read the thumb nail." He was right: the sheet showed
+only a small thumbnail with no way to enlarge it. New: openPhotoLarge()
+sends the photo down the same proven path as a Vault PDF (openPrintPage
+→ the print page in real Safari), full-width, where a pinch zooms in.
+Both the photo thumbnail itself and a new "View the photo large" button
+open it. Stored photos are downscaled to 1024px on the long side, which
+reads fine zoomed. Guide card 16 (Document Vault) teaches it. New
+section 98 (5 checks). APP_VERSION 116 → 117; Xcode build 72 → 73;
+tests 1003/0. CI run 46422983206 success.
+
+Build 73 (stamp 117) VERIFIED in App Store Connect Nov 30, 2026 ~07:07
+CT: id c92f55d7-3bcc-4ad2-8791-95a09652f08c, VALID, uploaded 07:00 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET, durable script tools/patch_build.py).
+TestFlight-ready; build 59's review untouched.
+
+## Build 118 — View, print, or save (Nov 30, 2026)
+
+Rick, on the large-photo view: "Maybe print and export" — then "What
+ever makes the user experience better" and "maybe fallows a pattern."
+Decision: no separate in-app Print/Export buttons (inside the web view
+there is no proven print or share path — the Safari print page IS the
+pattern, same as the ownership report and the Vault file viewer). What
+changed: the buttons now say what they do — "View, print, or save the
+photo" and "View, print, or save the file" — and the large-photo page
+itself carries the hint "Pinch to zoom in. Tap Share to print it or
+save a copy." Same flow everywhere, nothing new to learn. Section 98
+checks updated (button wording + hint). APP_VERSION 117 → 118; Xcode
+build 73 → 74; tests 1005/0. CI run 46425292713 success.
+
+Build 74 (stamp 118) VERIFIED in App Store Connect Nov 30, 2026 ~07:24
+CT: id 7acd7116-fe31-4ad5-a1ee-c1dd7d352919, VALID, uploaded 07:21 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET, durable script tools/patch_build.py).
+TestFlight-ready; build 59's review untouched.
+
+## Build 119 — Equipment register (Nov 30, 2026)
+
+Rick: "So it I wanted to add generator information where exactly would I
+import that information" — honest answer: nowhere structured existed
+(My Rig holds hours only; the CSV import is tasks-only; rig.equipment
+is the setup-poll answers object and must not be collided with). Then:
+"Build the equipment register next" / "It's important."
+New, FREE core (every owner needs the numbers; feeds the rig packs):
+storage key rig.equipmentRegister, per-rig, on-device. Screen
+(screen-er, More → Equipment register) listing rows A–Z with name,
+"Model X · Serial Y · Warranty until D" sub-line, note, Double-check
+pill, warranty pills via pwStatus, and a Manual button when a manual
+is attached. Sheet (openRegisterSheet) with name/model/serial/
+warranty date/note/Double-check flag, delete behind confirm. CSV
+import (importRegisterCSV, reuses parseCSV): headers Component/Name,
+Model, Serial, Warranty, Note, Check; skips title rows; dedups on
+name|model|serial. Setup-time offer (Rick: "During the questioning
+stage" / "gives you the option to add later"): after the equipment
+questions, in a chained (plan) flow only, the register is offered
+once per rig — Add them now opens the register sheet and the chain
+resumes on any close path; Later/Close counts as Later and the chain
+continues; the flag is set when the offer shows, never nag. Warranty
+field (Rick: "Warranty field to[o]") on the row, the sheet, and the
+CSV. Manual on the row (Rick: "Maybe store manual there also" /
+"Easy to find everything there as well"): the Vault's own attachment
+shape (photo or PDF) and import path, viewed on the proven print-page
+path (openPhotoLarge / openVaultFile); Manual button on the row opens
+it directly. Guide card 23 teaches it. Privacy: no real serial
+numbers anywhere in shipped code, tests, or placeholders (sheet
+placeholders generic; test data fake). Rick's personal 48-row CSV
+generated OUTSIDE the repo (~/workspace/equipment-register-rick-personal.csv,
+never push) — 26 verify rows flagged Check=yes, Generator note carries
+the confirmed Spec M exercise fact. New sections 99 (register) and
+100 (offer), section 68 updated for the offer step. APP_VERSION
+118 → 119; Xcode build 74 → 75; tests 1032/0. CI run 46432306103
+success.
+
+Build 75 (stamp 119) VERIFIED in App Store Connect Nov 30, 2026 ~08:03
+CT: id 8ecac901-a3ed-4dbe-a2c4-c23eda892145, VALID, uploaded 07:58 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET, durable script tools/patch_build.py).
+TestFlight-ready; build 59's review untouched.
+
+Build 76 (stamp 120): sheet scroll lock (Nov 30, Rick). Opening an
+item and scrolling to the bottom of the sheet dragged the page behind
+it up or down, visible through the gap above the sheet. Fix, through
+the single openSheet/closeSheet funnel so it covers every sheet:
+openSheet adds sheet-open to body AND documentElement (overflow
+hidden on both — the page cannot scroll under the sheet in any web
+view); closeSheet removes it; .sheet gets overscroll-behavior:
+contain so the sheet keeps its own scroll. New test section 101 (4
+checks: lock on open, contain rule, lock rule, unlock on close).
+APP_VERSION 119 → 120; Xcode build 75 → 76; tests 1036/0. Commit
+d4e27b6d9dbc9613e288f14a03773e99f348ebf2; CI run 46474565306 success.
+
+Build 76 (stamp 120) VERIFIED in App Store Connect Nov 30, 2026 ~11:43
+CT: id 4c974d93-9f3f-4832-8b56-732eaff96507, VALID, uploaded 11:41 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET, durable script tools/patch_build.py).
+TestFlight-ready; build 59's review untouched. Rick confirmed on his
+phone Nov 30: the sheet scroll is fixed — the page behind stays put.
+
+Build 77 (stamp 121): Fixes, a new free-core screen (More → Fixes) —
+the repair history, kept apart from the Logbook's scheduled jobs. One
+row per fix: what broke, when, what it cost, who fixed it (yourself,
+one of your pros, or someone else), and what fixed it; year + all-time
+totals at the top; searchable by title, note, or who. Sheet add/edit/
+delete follows the Parts pattern; guide card 24; new test section 102
+(15 checks). No photos, no CSV, no report changes; no group content —
+Fixes is the owner's own list. APP_VERSION 120 → 121; Xcode build
+76 → 77; tests 1051/0. Commit 32b4287489a89f1deeb15a21adeb6b5b38c511a2;
+CI run 46480541936 success.
+
+Build 77 (stamp 121) VERIFIED in App Store Connect Nov 30, 2026 ~12:17
+CT: id 8c1dff2e-9914-435d-8ca0-0d5847605115, VALID, uploaded 12:13 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET). TestFlight-ready; build 59's review untouched.
+Rick's phone check pending.
+
+Build 78 (stamp 122): Fixes starters + front-page search. Seven common
+fixes (toilet seal, faucet swivel, stuck window, slide seals, sanitize,
+holding tanks, freeze bypass) as one-tap starters on the Add-a-fix
+sheet, titles and steps in our own words from the fixes already
+verified for this rig — nothing lifted from any group or post; starters
+never appear when changing a fix already written. Home search ("Search
+the book…") now finds fixes too, in their own "Found in Fixes" group,
+tapping one opens the fix. New test section 103 (12 checks). APP_VERSION
+121 → 122; Xcode build 77 → 78; tests 1063/0. Commit
+d2da0a4eace47309a752026ca81e024fea706b65; CI run 46483421762 success.
+
+Build 78 (stamp 122) VERIFIED in App Store Connect Nov 30, 2026 ~12:30
+CT: id 81270152-c670-4c02-bfac-b22a70e62959, VALID, uploaded 12:27 CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET). TestFlight-ready; build 59's review untouched.
+
+Build 79 (stamp 123): fix costs count toward what the rig cost. costsForYear
+now adds each fix's cost (by the fix date's year) under its own "Fixes" bar
+in the More "What she's cost" card, and costPerMile adds all fix costs
+all-time. Fixes with no date stay out of the year total. New test section
+104 (5 checks). APP_VERSION 122 → 123; Xcode build 78 → 79; tests 1068/0.
+Commit 9ec4f9ce1cdff91499bcdf6d84dd4d3213a00b40; CI run 46486942245 success.
+
+Build 79 (stamp 123) VERIFIED in App Store Connect Nov 30, 2026 ~1:00 PM
+CT: id 6de53aff-1d7a-49cb-92c3-601cf5bb3eb2, VALID, uploaded 12:48 PM CT.
+Export compliance set via API (PATCH, usesNonExemptEncryption=false,
+verified on re-GET). TestFlight-ready; build 59's review untouched.

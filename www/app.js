@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "123";
+  var APP_VERSION = "124";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -5683,6 +5683,21 @@
   function wire() {
     $all("#tabbar .tab").forEach(function (t) {
       t.addEventListener("click", function () { showScreen(t.getAttribute("data-screen")); });
+    });
+    /* The keyboard shoves the fixed tab bar around on the phone (Nov 30,
+       Rick's screenshot: searching on Home lifts the bar above the
+       keyboard and leaves a gap the page shows through). While any field
+       holds the keyboard, the bar steps aside; it comes back when the
+       field is left. The delayed check keeps the bar hidden when focus
+       moves straight from one field to another. */
+    document.addEventListener("focusin", function (e) {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add("kb-open");
+    });
+    document.addEventListener("focusout", function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove("kb-open");
+      }, 0);
     });
     $("#setup-form").addEventListener("submit", function (e) {
       e.preventDefault();
