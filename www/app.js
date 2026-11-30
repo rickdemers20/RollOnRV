@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "108";
+  var APP_VERSION = "109";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -611,6 +611,7 @@
       mileageUpdatedAt: o.mileageUpdatedAt || null,
       mode: o.mode === "focus" ? "focus" : "schedule",
       psiFront: Number(o.psiFront) || null, psiRear: Number(o.psiRear) || null,
+      freshGal: Number(o.freshGal) || null,
       photo: o.photo || null, equipment: o.equipment || {},
       createdAt: todayISO()
     };
@@ -1246,6 +1247,30 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  /* Sanitize dose: 1/4 cup of unscented 6% bleach per 15 gal of tank
+     capacity — 2 fl oz per 15 gal, so fl oz = gallons / 7.5. The baking
+     soda rinse is 1 cup per 15 gal. Cups render to the nearest eighth,
+     the way a measuring cup reads. */
+  function fracCup(cups) {
+    var whole = Math.floor(cups + 1e-9);
+    var eighths = Math.round((cups - whole) * 8);
+    if (eighths === 8) { whole += 1; eighths = 0; }
+    var frac = ["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"][eighths];
+    if (!frac) return String(whole);
+    return (whole ? whole : "") + frac;
+  }
+  function sanitizeDose(gallons) {
+    var gal = Number(gallons) || 0;
+    if (gal <= 0) return null;
+    var oz = Math.round(gal / 7.5 * 10) / 10;
+    var cups = oz / 8;
+    var soda = gal / 15;
+    return {
+      bleach: "For " + gal + " gal: " + fracCup(cups) + (cups > 1 ? " cups" : " cup") + " bleach (" + oz + " fl oz)",
+      soda: "For " + gal + " gal: " + fracCup(soda) + (soda > 1 ? " cups" : " cup") + " baking soda"
+    };
+  }
+
   /* ---------------- checklists (original copy, written for this book) ----- */
   var CHECKLISTS = [
     {
@@ -1385,6 +1410,27 @@
           { id: "fridge4", label: "Fridge cold before you load it" },
           { id: "detectors", label: "Smoke & CO detectors tested" },
           { id: "clean", label: "Air it out, wipe it down" }
+        ]}
+      ]
+    },
+    {
+      id: "sanitize", name: "Sanitize Water System", sub: "Fresh tank & lines — bleach, dwell, flush", groups: [
+        { name: "Prep", items: [
+          { id: "szfilter", label: "Water filter cartridge out" },
+          { id: "szbypass", label: "Water heater bypass open, so the heater sanitizes too" },
+          { id: "szdose", label: "Dose worked out — 1/4 cup unscented bleach per 15 gal of tank", dose: true }
+        ]},
+        { name: "Mix & Fill", items: [
+          { id: "szdilute", label: "Bleach diluted in a gallon jug — never straight into the tank" },
+          { id: "szfill", label: "Tank filled full with the bleach solution" }
+        ]},
+        { name: "Run & Wait", items: [
+          { id: "sztaps", label: "Every tap run — hot & cold, shower, toilet — till chlorine smell at each" },
+          { id: "szdwell", label: "Solution left to sit at least 4 hours" }
+        ]},
+        { name: "Finish", items: [
+          { id: "szdrain", label: "Tank drained, system flushed till no chlorine smell" },
+          { id: "szsoda", label: "Baking soda rinse if a chlorine taste lingers — 1 cup per 15 gal", soda: true }
         ]}
       ]
     },
@@ -2271,6 +2317,8 @@
           if (isItemRemoved(rig.id, tpl.id, it.id)) return;
           var psi = "";
           if (it.psi && rig) psi = '<div class="psi">' + (rig.psiFront ? rig.psiFront + " psi front" : "") + (rig.psiFront && rig.psiRear ? " · " : "") + (rig.psiRear ? rig.psiRear + " psi rear" : "") + '</div>';
+          if (it.dose && rig && rig.freshGal) { var doseLine = sanitizeDose(rig.freshGal); if (doseLine) psi += '<div class="psi">' + esc(doseLine.bleach) + '</div>'; }
+          if (it.soda && rig && rig.freshGal) { var sodaLine = sanitizeDose(rig.freshGal); if (sodaLine) psi += '<div class="psi">' + esc(sodaLine.soda) + '</div>'; }
           html += '<div class="custom-row"><button class="check-item' + (run.checks[it.id] ? ' done' : '') + '" data-item="' + it.id + '">' +
             '<span class="box">' + (run.checks[it.id] ? "✓" : "") + '</span>' +
             '<span><span class="label">' + esc(it.label) + '</span>' + psi + '</span></button>' +
@@ -4261,6 +4309,8 @@
       items.forEach(function (it) {
         var sub = "";
         if (it.psi && rig) sub = (rig.psiFront ? rig.psiFront + " psi front" : "") + (rig.psiFront && rig.psiRear ? " · " : "") + (rig.psiRear ? rig.psiRear + " psi rear" : "");
+        if (it.dose && rig && rig.freshGal) { var pd = sanitizeDose(rig.freshGal); if (pd) sub = pd.bleach; }
+        if (it.soda && rig && rig.freshGal) { var ps2 = sanitizeDose(rig.freshGal); if (ps2) sub = ps2.soda; }
         rows.push('<div class="print-item"><span class="print-box">' + (run && run.checks[it.id] ? "✓" : "") + '</span><span><span class="print-label">' + esc(it.label) + '</span>' + (sub ? '<span class="print-sub">' + esc(sub) + '</span>' : "") + '</span></div>');
       });
     }
@@ -4960,6 +5010,7 @@
       '<div class="field"><label for="rg-gen">Generator hours</label><input id="rg-gen" inputmode="decimal" value="' + rig.genHours + '" /></div></div>' +
       '<div class="fieldrow"><div class="field"><label for="rg-psi-f">Tire pressure — front (PSI)</label><input id="rg-psi-f" inputmode="numeric" value="' + (rig.psiFront || "") + '" /></div>' +
       '<div class="field"><label for="rg-psi-r">Tire pressure — rear (PSI)</label><input id="rg-psi-r" inputmode="numeric" value="' + (rig.psiRear || "") + '" /></div></div>' +
+      '<div class="field"><label for="rg-fresh">Fresh water tank (gallons) — for the sanitize dose</label><input id="rg-fresh" inputmode="decimal" value="' + (rig.freshGal || "") + '" placeholder="e.g. 75" /></div>' +
       '<div class="btnrow"><button class="btn block" id="rg-save" type="button">Save rig</button></div>'
     );
     wireClose(sheetHost);
@@ -4987,6 +5038,7 @@
       else delete rig.equipment.fuel;
       rig.mileage = Number($("#rg-miles").value) || 0; rig.genHours = Number($("#rg-gen").value) || 0;
       rig.psiFront = Number($("#rg-psi-f").value) || null; rig.psiRear = Number($("#rg-psi-r").value) || null;
+      rig.freshGal = Number($("#rg-fresh").value) || null;
       save(); closeSheet(); renderMore(); renderHome(); toast("Rig updated.");
       /* A changed tag re-stamps the photo from the clean copy — a new
          tag, a cleared tag, all from the same original. */
@@ -5264,7 +5316,7 @@
     rigSilhouette: rigSilhouette, setRigPhoto: setRigPhoto, stampRigPhoto: stampRigPhoto,
     photoPendingSet: function () { return !!photoPending; },
     setTheme: setTheme, currentTheme: currentTheme,
-    printChecklistRun: printChecklistRun, printDueTasks: printDueTasks,
+    printChecklistRun: printChecklistRun, printDueTasks: printDueTasks, sanitizeDose: sanitizeDose, fracCup: fracCup,
     nextUpTasks: nextUpTasks,
     rigMode: rigMode, riskTierFor: riskTierFor, focusTasks: focusTasks, focusCompare: focusCompare, worthDoingNow: worthDoingNow, focusWhy: focusWhy, numbersNeedUpdate: numbersNeedUpdate, openModeSwitchSheet: openModeSwitchSheet,
     sortOpenTasks: sortOpenTasks,

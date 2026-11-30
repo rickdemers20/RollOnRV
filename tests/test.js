@@ -555,6 +555,19 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   R.printChecklistRun(pretrip, { checks: { [pretrip.groups[0].items[0].id]: true } }, rig);
   ps = doc.querySelector("#print-sheet").innerHTML;
   check("already-checked items print ticked", ps.includes('print-box">✓</span>'));
+  const sanitize = R.CHECKLISTS.find((c) => c.id === "sanitize");
+  check("sanitize list exists with all 9 steps", !!sanitize && sanitize.groups.reduce((n, g) => n + g.items.length, 0) === 9);
+  check("sanitize list carries the bleach ratio", !!sanitize && sanitize.groups.some((g) => g.items.some((i) => i.label.includes("1/4 cup unscented bleach per 15 gal"))));
+  check("dose math: 75 gal takes 1 1/4 cups", R.sanitizeDose(75).bleach === "For 75 gal: 1¼ cups bleach (10 fl oz)");
+  check("dose math: 15 gal takes a quarter cup", R.sanitizeDose(15).bleach === "For 15 gal: ¼ cup bleach (2 fl oz)");
+  check("dose math: baking soda is 1 cup per 15 gal", R.sanitizeDose(75).soda === "For 75 gal: 5 cups baking soda");
+  check("dose math: no tank size, no dose", R.sanitizeDose(0) === null && R.sanitizeDose(null) === null);
+  check("dose math: 40 gal rounds to eighths", R.sanitizeDose(40).bleach === "For 40 gal: ⅝ cup bleach (5.3 fl oz)");
+  rig.freshGal = 75; R.save();
+  R.printChecklistRun(sanitize, { checks: {} }, rig);
+  ps = doc.querySelector("#print-sheet").innerHTML;
+  check("print sheet shows the rig's own dose", ps.includes("1¼ cups bleach") && ps.includes("5 cups baking soda"));
+  rig.freshGal = null; R.save();
   const oneTime = R.newTask({ rigId: rig.id, title: "Test one-time job", category: "Other" });
   R.store().tasks.push(oneTime); R.save();
   R.printDueTasks();
@@ -788,7 +801,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 108"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 109"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -3028,13 +3041,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 108") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 109") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 108") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 109") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
