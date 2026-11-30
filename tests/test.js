@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 111"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 112"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1624,8 +1624,8 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   console.log("== 61. home tips card ==");
   // Nov 16: Rick — a few hundred tips on the front page only, in our
   // own words; Nov 19: mixed up at random, not in order.
-  check("two hundred twenty-six tips", R.TIPS.length === 226);
-  check("tips are all different", new Set(R.TIPS.map(function (t) { return t.trim().toLowerCase(); })).size === 226);
+  check("two hundred twenty-eight tips", R.TIPS.length === 228);
+  check("tips are all different", new Set(R.TIPS.map(function (t) { return t.trim().toLowerCase(); })).size === 228);
   check("tips are all short plain lines", R.TIPS.every(function (t) { return typeof t === "string" && t.trim().length > 10 && t.length <= 400; }));
   check("twelve health tips for drivers", R.TIPS.some(function (t) { return t.indexOf("dehydrated driver") !== -1; }) && R.TIPS.some(function (t) { return t.indexOf("twenty-minute nap") !== -1; }));
   check("twelve safe driving tips", R.TIPS.some(function (t) { return t.indexOf("following distance") !== -1; }) && R.TIPS.some(function (t) { return t.indexOf("low clearances") !== -1; }));
@@ -1737,7 +1737,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   console.log("== 63. per-job guidance ==");
   // Nov 16: Rick — every job in his old app's book carried the same
   // two-part template, so ours does too, in our own words, no links out.
-  check("guidance covers 37 entries", R.GUIDANCE && R.GUIDANCE.length === 37);
+  check("guidance covers 38 entries", R.GUIDANCE && R.GUIDANCE.length === 38);
   const gBrakes = R.guidanceFor("Inspect Brake Pads, Rotors, and Calipers");
   check("guidance matches a job title exactly", !!gBrakes && gBrakes.why.indexOf("Pads wear quietly") !== -1 && gBrakes.look.indexOf("Look for pad thickness") !== -1);
   check("guidance matches regardless of case", R.guidanceFor("RECORD YOUR TIRE DATES") && R.guidanceFor("RECORD YOUR TIRE DATES").why.indexOf("birthday is stamped") !== -1 && R.guidanceFor("inspect brake pads, rotors, and calipers") === gBrakes);
@@ -2068,6 +2068,8 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("guidance covers the generator exercise", R.guidanceFor("Run Generator Exercise Cycle") && R.guidanceFor("Run Generator Exercise Cycle").why.indexOf("goes stale") !== -1);
   check("guidance covers GFCI and fresh water", R.guidanceFor("Test GFCI Outlets") && R.guidanceFor("Sanitize Fresh Water System"));
   check("guidance covers the bowl seal, both remedies", R.guidanceFor("Inspect and Lubricate Bowl Seal") && R.guidanceFor("Inspect and Lubricate Bowl Seal").look.indexOf("plumber's grease") !== -1 && R.guidanceFor("Inspect and Lubricate Bowl Seal").look.indexOf("pour-in") !== -1);
+  check("guidance covers window and door seals", R.guidanceFor("Inspect Window & Door Seals") && R.guidanceFor("Inspect Window & Door Seals").look.indexOf("credit card") !== -1);
+  check("slide seals guidance names the conditioner", R.guidanceFor("Inspect Slide Seals").look.indexOf("303 Aerospace Protectant") !== -1);
   check("guidance covers DEF and the fire extinguisher", R.guidanceFor("Check DEF Level") && R.guidanceFor("Inspect Fire Extinguisher"));
   check("a renamed plan job still finds its guidance", R.guidanceFor("Inspect Brake Pads and Rotors") && R.guidanceFor("Inspect Roof Sealant") && R.guidanceFor("Replace Brake Fluid"));
   const cautionTask = R.store().tasks.find((t) => t.title === "Inspect Battery Terminals" && t.rigId === rig.id);
@@ -3046,13 +3048,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 111") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 112") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 111") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 112") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");

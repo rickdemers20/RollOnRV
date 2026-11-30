@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "111";
+  var APP_VERSION = "112";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -241,6 +241,8 @@
     "Know your weight. A coach loaded over its rating handles worse, brakes worse, and blows tires. Weigh it loaded at a truck scale once a year.",
     "For holding tanks that read wrong, try the GEO method: a cup of Calgon water softener and a cup of Dawn in each tank with plenty of water, drive so it sloshes, then dump and flush till it runs clear. No bleach in the holding tanks. It dries out the seals.",
     "Keep the toilet bowl seal supple and it will hold water for years: silicone plumber's grease on a gloved finger, or a pour-in seal lubricant if you'd rather not reach in. Never petroleum jelly, bleach, or abrasive cleaners. They ruin the rubber.",
+    "When a window sticks shut, never force it. Silicone spray where the glass meets the seal, let it soak, and slide a credit card around the gasket to break it free. Then wash the seals and wipe on 303 or silicone so it does not stick again.",
+    "Slide seals stick and fold when they dry out. Wipe them clean and treat them with 303 or silicone spray every few months, and never force a room that hesitates. Stop and free the seal by hand.",
   ];
 
   /* Per-job guidance on the job sheet (v72, Nov 16: Rick — every
@@ -431,9 +433,14 @@
         "why": "The steering linkage is what keeps the rig going where you point it, and it lives under the rig in road spray and grit. A worn tie rod end shows up as wandering on the highway \u2014 and a failed one shows up as no steering at all."
     },
     {
-        "look": "Run the room out and walk every seal, top and sides, looking for tears, curling, or gaps where it doesn't touch. Clean the seals and the sweeps, treat them so they stay soft, and clear leaves and grit from the top of the room before you bring it in.",
+        "look": "Run the room out and walk every seal, top and sides, looking for tears, curling, or gaps where it doesn't touch. Clean the seals and the sweeps, treat them with 303 Aerospace Protectant or silicone spray so they stay soft and don't stick to the room, and clear leaves and grit from the top of the room before you bring it in. If a seal folds under or the room hesitates, stop and free it by hand. Never force the room.",
         "titles": ["Inspect Slide Seals", "Clean Slide Box and Sweeps", "Inspect Slide Seals (Hydraulic) (Hydraulic)", "Inspect Slide Seals (Schwintek in-Wall) (Schwintek in-wall)", "Clean Slide Box and Sweeps (Hydraulic) (Hydraulic)", "Clean Slide Box and Sweeps (Schwintek in-Wall) (Schwintek in-wall)"],
         "why": "Slide seals are the only thing between the rain and your floor, and they fold, rub, and bake in the sun every time the room moves. A seal that curls or tears lets water in quietly \u2014 and the floor rots from the inside out."
+    },
+    {
+        "look": "If a window sticks, never force it. Unlatch it, spray silicone lubricant where the glass meets the seal, and leave it to soak. Slide an old credit card around the gasket to break it free, and lift both handles evenly. Once it is open, wash the seals with mild soap and water, dry them, and wipe on 303 Aerospace Protectant or silicone spray with a cloth. On sliding windows, clean the track and silicone that too. No WD-40 and no petroleum jelly on the rubber. They make the sticking worse.",
+        "titles": ["Inspect Window & Door Seals"],
+        "why": "Rubber seals bond to the glass when they sit closed in heat and dust, and a stuck window is how seals get torn and glass gets cracked. A few minutes of care every few months keeps every window opening freely."
     },
     {
         "look": "Look at every hose and fitting for wet spots, and check the cylinders for scored rods or leaking seals. Extend the jacks, leave them overnight, and measure \u2014 if a corner has sunk by morning, have it fixed before you trust it again.",
