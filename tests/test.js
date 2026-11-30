@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 114"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 115"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1907,7 +1907,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#home-guide-link").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("tapping How to use this app opens the guide screen", doc.querySelector("#screen-guide").classList.contains("active"));
-  check("the in-app guide carries all 19 steps", doc.querySelectorAll("#screen-guide .card").length === 19);
+  check("the in-app guide carries all 21 steps", doc.querySelectorAll("#screen-guide .card").length === 21);
   doc.querySelector("#guide-back-btn").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("the guide's Back button returns to Home", doc.querySelector("#screen-home").classList.contains("active"));
@@ -2941,7 +2941,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("switching back restores the Schedule Home", rig89.mode === "schedule" && doc.querySelector("#home-nextup-title").textContent === "Next up");
   R.showScreen("logbook"); await sleep(20);
   check("the Schedule Logbook sorts by date again", !!doc.querySelector('#logbook-pages [data-sort="due"]'));
-  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 19 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
+  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 21 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
 
   /* ---- 90. Tag stamped on the rig photo ---- */
   console.log("== 90. Tag stamped on the rig photo ==");
@@ -3048,13 +3048,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 114") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 115") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 114") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 115") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3097,6 +3097,18 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#ts-yt-remove").click(); await sleep(20);
   check("Remove clears the saved video", (vTask.videoUrl == null) && !doc.querySelector("#ts-yt-watch") && !doc.querySelector("#ts-yt-remove"));
   check("the new tip points at maker channels", R.TIPS.some(function (t) { return t.indexOf("maker's own channel") !== -1 && t.indexOf("manual wins") !== -1; }));
+
+  /* ---- 96. Guide teaches the new work: videos, new checklists, reminders (v115) ---- */
+  console.log("== 96. guide teaches the new work ==");
+  // Nov 30: Rick — all these changes go on the sale pitch and instructions.
+  // The pitch waits for build 59's review; the in-app guide goes now.
+  const guideText = doc.querySelector("#screen-guide").textContent;
+  check("the guide carries 21 cards", doc.querySelectorAll("#screen-guide .card").length === 21);
+  check("the guide names the three new checklists", guideText.indexOf("Soft Freeze Prep") !== -1 && guideText.indexOf("Sanitize Water System") !== -1 && guideText.indexOf("Clean the Holding Tanks") !== -1);
+  check("the guide teaches the sanitize dose source", guideText.indexOf("fresh-tank size") !== -1);
+  check("the guide teaches See it done", guideText.indexOf("See it done") !== -1 && guideText.indexOf("YouTube and Rumble") !== -1);
+  check("the guide teaches the maker-first rule", guideText.indexOf("maker's own channel") !== -1 && guideText.indexOf("manual wins") !== -1);
+  check("the guide teaches the morning digest", guideText.indexOf("morning digest") !== -1 && guideText.indexOf("Reminders") !== -1);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
