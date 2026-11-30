@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "110";
+  var APP_VERSION = "111";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -35,7 +35,7 @@
     "Test your propane detector the same way you test a smoke alarm. Push the test button now and then, and replace the detector when it reaches the end of its life, because they do wear out.",
     "Keep the propane compartment vents clear. Propane is heavier than air, so it sinks, and those low vents are what let a leak escape instead of pooling inside.",
     "Never fill a propane tank past eighty percent. Propane expands as it warms up, and the empty space at the top is what keeps the tank safe.",
-    "Sanitize the fresh water tank at the start of the season. A little bleach in a full tank, left to sit, then flushed out well, keeps the water from tasting stale and keeps the system clean.",
+    "Sanitize the fresh water tank at least once a season: a quarter cup of plain unscented bleach per 15 gallons of tank, run through every tap, let it sit four hours, then flush until the chlorine smell is gone.",
     "When you fill the fresh tank, use a white drinking-water hose, not a garden hose. Garden hoses can leave a taste and chemicals you do not want in your drinking water.",
     "Drain the fresh tank and the water heater before a long storage. Stale water left sitting grows things you do not want, and a full tank can freeze and crack in cold weather.",
     "Check the water pump filter screen once in a while. A clogged screen makes the pump work harder and sputter, and cleaning it takes five minutes.",
@@ -239,6 +239,8 @@
     "Plan fuel stops for the size of your rig. Not every station has room to swing a 36-foot coach, and getting boxed in is no fun.",
     "If you catch yourself yawning, blinking hard, or missing exits, park at the next safe spot. Pushing through drowsiness is how good drivers end up in ditches.",
     "Know your weight. A coach loaded over its rating handles worse, brakes worse, and blows tires. Weigh it loaded at a truck scale once a year.",
+    "For holding tanks that read wrong, try the GEO method: a cup of Calgon water softener and a cup of Dawn in each tank with plenty of water, drive so it sloshes, then dump and flush till it runs clear. No bleach in the holding tanks. It dries out the seals.",
+    "Keep the toilet bowl seal supple and it will hold water for years: silicone plumber's grease on a gloved finger, or a pour-in seal lubricant if you'd rather not reach in. Never petroleum jelly, bleach, or abrasive cleaners. They ruin the rubber.",
   ];
 
   /* Per-job guidance on the job sheet (v72, Nov 16: Rick — every
@@ -447,6 +449,11 @@
         "look": "Flush with plenty of water until it runs clear, and use the built-in rinser if you have one. If the sensors read full on an empty tank, the probes are coated \u2014 a proper flush and a tank treatment will usually bring them back.",
         "titles": ["Black Tank Treatment & Flush", "Clean Black Tank Sensors"],
         "why": "A black tank that isn't flushed properly leaves solids behind, and the sensors lie about the level \u2014 which is how a tank gets overfilled. A clean tank is the difference between a routine dump and a mess you can't unsee."
+    },
+    {
+        "look": "Clean the groove under the seal lip first. A gloved finger and an old credit card lift the grit out, and a vinegar rag takes care of hard-water scale. Press the seal down evenly, close it, and test with hot tap water in the bowl. Then keep it supple two ways: silicone plumber's grease worked around the seal with a gloved finger, or a pour-in seal lubricant and conditioner if you'd rather not reach in. No petroleum jelly, bleach, or abrasive cleaners. They ruin the rubber.",
+        "titles": ["Inspect and Lubricate Bowl Seal"],
+        "why": "The seal holds the bowl's inch of water over the black tank, and holds tank odor out of the rig. Dry rubber stiffens and stops following the ball, so a little care every few months is what keeps a small job from becoming a seal replacement."
     },
     {
         "look": "Change it warm so it drains fully, fit a new filter, and fill to the mark \u2014 then check the level again after a short run. Write the mileage down; the next change is on the book, not on a guess.",
