@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 116"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 117"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -3048,13 +3048,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 116") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 117") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 116") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 117") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3150,6 +3150,26 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#pw-save").click(); await sleep(20);
   check("editing the cost sticks", R.boughtPartsFor(R.activeRig()).find(function (p) { return p.name === "New seal"; }).cost === 40);
   check("the guide teaches parts & warranties", doc.querySelector("#screen-guide").textContent.indexOf("Parts & warranties") !== -1);
+
+  /* ---- 98. Vault photos open large (v117) ---- */
+  console.log("== 98. vault photo large ==");
+  // Nov 30: Rick couldn't read the thumbnail of his model-numbers sheet
+  // — the serial numbers are small. The photo opens full-size in Safari
+  // on the same proven path as a Vault PDF, where a pinch zooms in.
+  R.grantPremium("rollonrv_premium_yearly"); await sleep(20);
+  R.showScreen("more"); await sleep(20);
+  doc.querySelector("#vault-open-btn").click(); await sleep(20);
+  var v98 = R.vaultFor(R.activeRig());
+  v98.docs.push({ id: "vault-photo-98", name: "Model numbers and serial numbers", kind: "Other", expires: "", note: "", photo: FAKE_PHOTO });
+  R.save(); R.renderVault(); await sleep(20);
+  R.openVaultDocSheet("vault-photo-98"); await sleep(20);
+  check("the sheet offers a large view of the photo", !!doc.querySelector("#vd-photo-view"));
+  check("the thumbnail itself is tappable", !!doc.querySelector("#vd-photo-thumb"));
+  doc.querySelector("#vd-photo-view").click();
+  var bigLinks = Array.from(doc.querySelectorAll('a[target="_blank"]'));
+  check("the large view opens on the print page", bigLinks.some(function (a) { return (a.getAttribute("href") || "").indexOf("rollonrv-preview/print.html#") !== -1; }));
+  check("the large view carries the photo", bigLinks.some(function (a) { return decodeURIComponent(a.getAttribute("href") || "").indexOf("<img") !== -1; }));
+  check("the guide teaches the large view", doc.querySelector("#screen-guide").textContent.indexOf("View the photo large") !== -1);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

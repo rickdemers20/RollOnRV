@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "116";
+  var APP_VERSION = "117";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -2960,6 +2960,15 @@
        renders the PDF inline. */
     openPrintPage(vaultFileViewerHTML(file));
   }
+  function openPhotoLarge(photo, name) {
+    /* Nov 30: Rick couldn't read a Vault photo's thumbnail — the serial
+       numbers on his model-numbers sheet are small. The photo travels
+       the same proven path as a Vault PDF: its own page in real Safari,
+       full-width, where a pinch zooms right in. Stored photos are
+       downscaled to 1024px on the long side, which reads fine zoomed. */
+    openPrintPage('<h1 style="font-family:Georgia,serif">' + esc(name || "Photo") + '</h1>' +
+      '<img src="' + esc(photo) + '" style="width:100%;height:auto" />');
+  }
   var vaultImportTarget = null;
   function openVaultImportInput() { var input = $("#vault-import-input"); if (input) { input.value = ""; input.click(); } }
   /* Read a picked file and hand the attachment to `target` — or, with
@@ -3073,7 +3082,7 @@
     function renderAttachment() {
       var field = $("#vd-attach-field"); if (!field) return;
       if (draft.photo) {
-        field.innerHTML = '<label>Photo of the paper</label><div class="thumbs"><img src="' + esc(draft.photo) + '" alt="Document photo" /></div><div class="btnrow"><button class="btn ghost block" id="vd-attach-remove" type="button">Take the photo out</button></div>';
+        field.innerHTML = '<label>Photo of the paper</label><div class="thumbs"><img id="vd-photo-thumb" src="' + esc(draft.photo) + '" alt="Document photo" style="cursor:pointer" /></div><div class="btnrow"><button class="btn secondary block" id="vd-photo-view" type="button">View the photo large</button></div><div class="btnrow"><button class="btn ghost block" id="vd-attach-remove" type="button">Take the photo out</button></div>';
       } else if (draft.file) {
         var size = draft.file.size >= 1048576 ? (draft.file.size / 1048576).toFixed(1) + " MB" : Math.round(draft.file.size / 1024) + " KB";
         field.innerHTML = '<label>The file</label><div class="row"><div style="font-size:1.6rem" aria-hidden="true">📄</div><div class="grow"><div class="title">' + esc(draft.file.name) + '</div><div class="sub">' + esc(size) + '</div></div></div>' +
@@ -3102,6 +3111,13 @@
       if (rm) rm.addEventListener("click", function () { draft.photo = null; draft.file = null; renderAttachment(); });
       var view = $("#vd-file-view");
       if (view) view.addEventListener("click", function () { if (draft.file) openVaultFile(draft.file); });
+      /* The thumbnail is too small to read — the button and the photo
+         itself both open the large copy. */
+      var viewPhoto = function () { if (draft.photo) openPhotoLarge(draft.photo, draft.name); };
+      var pv = $("#vd-photo-view");
+      if (pv) pv.addEventListener("click", viewPhoto);
+      var pthumb = $("#vd-photo-thumb");
+      if (pthumb) pthumb.addEventListener("click", viewPhoto);
     }
     renderAttachment();
     /* Same as the Find it sheets (Nov 19, v80): focus the name field
@@ -5508,6 +5524,7 @@
     proSubscribe: proSubscribe, proRestorePurchases: proRestorePurchases,
     proPaywallHTML: proPaywallHTML, openProPaywall: openProPaywall,
     boughtPartsFor: boughtPartsFor, pwStatus: pwStatus, renderBoughtParts: renderBoughtParts, openBoughtPartSheet: openBoughtPartSheet,
+    openPhotoLarge: openPhotoLarge,
     bugReportMailto: bugReportMailto, openBugReport: openBugReport,
     ideaMailto: ideaMailto, openIdea: openIdea,
     proRecheckOwnership: proRecheckOwnership, proProductIdFromReceipt: proProductIdFromReceipt,
