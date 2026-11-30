@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 113"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 114"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1624,8 +1624,8 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   console.log("== 61. home tips card ==");
   // Nov 16: Rick — a few hundred tips on the front page only, in our
   // own words; Nov 19: mixed up at random, not in order.
-  check("two hundred twenty-eight tips", R.TIPS.length === 228);
-  check("tips are all different", new Set(R.TIPS.map(function (t) { return t.trim().toLowerCase(); })).size === 228);
+  check("two hundred twenty-nine tips", R.TIPS.length === 229);
+  check("tips are all different", new Set(R.TIPS.map(function (t) { return t.trim().toLowerCase(); })).size === 229);
   check("tips are all short plain lines", R.TIPS.every(function (t) { return typeof t === "string" && t.trim().length > 10 && t.length <= 400; }));
   check("twelve health tips for drivers", R.TIPS.some(function (t) { return t.indexOf("dehydrated driver") !== -1; }) && R.TIPS.some(function (t) { return t.indexOf("twenty-minute nap") !== -1; }));
   check("twelve safe driving tips", R.TIPS.some(function (t) { return t.indexOf("following distance") !== -1; }) && R.TIPS.some(function (t) { return t.indexOf("low clearances") !== -1; }));
@@ -3048,14 +3048,55 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 113") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 114") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 113") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 114") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
+
+  /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
+  console.log("== 95. per-job videos ==");
+  // Nov 30: Rick — people research jobs on video. Each job sheet searches
+  // YouTube or Rumble (both doors: Rumble's library is thin, YouTube's is
+  // where the makers publish) and saves one owner-picked link on the device.
+  const vTask = R.newTask({ rigId: rig.id, title: "Inspect and Lubricate Bowl Seal", category: "Toilet", intervalMonths: 3, nextDueDate: isoPlus(30) });
+  R.store().tasks.push(vTask);
+  check("the search query carries the job title", R.videoSearchQuery(vTask, rig).indexOf("Inspect and Lubricate Bowl Seal") !== -1);
+  const ytURL = R.youtubeSearchURL(vTask, rig);
+  check("the YouTube search opens YouTube results", ytURL.indexOf("https://www.youtube.com/results?search_query=") === 0 && decodeURIComponent(ytURL).indexOf("Inspect and Lubricate Bowl Seal") !== -1);
+  const ruURL = R.rumbleSearchURL(vTask, rig);
+  check("the Rumble search opens Rumble results", ruURL.indexOf("https://rumble.com/search/video?q=") === 0 && decodeURIComponent(ruURL).indexOf("Inspect and Lubricate Bowl Seal") !== -1);
+  check("a YouTube watch link is a video link", R.isVideoURL("https://www.youtube.com/watch?v=dQw4w9WgXcQ") === true);
+  check("a youtu.be link is a video link", R.isVideoURL("https://youtu.be/dQw4w9WgXcQ") === true);
+  check("a Rumble link is a video link", R.isVideoURL("https://rumble.com/vabc123-test-video.html") === true);
+  check("other sites are not video links", R.isVideoURL("https://vimeo.com/123") === false && R.isVideoURL("https://example.com/video.mp4") === false);
+  check("javascript: is never a video link", R.isVideoURL("javascript:alert(1)") === false);
+  check("the site label names the right door", R.videoSite("https://rumble.com/vabc123-x.html") === "Rumble" && R.videoSite("https://www.youtube.com/watch?v=x") === "YouTube");
+  R.openTaskSheet(vTask.id); await sleep(20);
+  check("the job sheet has a See it done block", !!doc.querySelector("#ts-video"));
+  const ytSearch = doc.querySelector("#ts-yt-search");
+  check("the YouTube search link leaves the app", !!ytSearch && ytSearch.getAttribute("target") === "_blank" && ytSearch.getAttribute("rel") === "noopener" && ytSearch.getAttribute("href") === ytURL);
+  const ruSearch = doc.querySelector("#ts-rumble-search");
+  check("the Rumble search link leaves the app", !!ruSearch && ruSearch.getAttribute("target") === "_blank" && ruSearch.getAttribute("href") === ruURL);
+  check("no saved video yet, no Watch or Remove", !doc.querySelector("#ts-yt-watch") && !doc.querySelector("#ts-yt-remove"));
+  check("the guidance box still has no links", !!doc.querySelector("#ts-guidance") && !doc.querySelector("#ts-guidance").querySelector("a"));
+  // Save a Rumble link, then replace it with a YouTube link, then remove it.
+  doc.querySelector("#ts-yt-url").value = "https://rumble.com/vabc123-test-video.html";
+  doc.querySelector("#ts-yt-save").click(); await sleep(20);
+  check("saving a Rumble link stores it on the job", vTask.videoUrl === "https://rumble.com/vabc123-test-video.html" && !!doc.querySelector("#ts-yt-watch") && doc.querySelector("#ts-yt-watch").getAttribute("href") === "https://rumble.com/vabc123-test-video.html");
+  check("the saved row names Rumble", doc.querySelector("#ts-video").textContent.indexOf("Your saved Rumble video") !== -1);
+  doc.querySelector("#ts-yt-url").value = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  doc.querySelector("#ts-yt-save").click(); await sleep(20);
+  check("saving again replaces the link", vTask.videoUrl === "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  doc.querySelector("#ts-yt-url").value = "https://vimeo.com/123";
+  doc.querySelector("#ts-yt-save").click(); await sleep(20);
+  check("a non-video link is refused and the saved one stands", vTask.videoUrl === "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  doc.querySelector("#ts-yt-remove").click(); await sleep(20);
+  check("Remove clears the saved video", (vTask.videoUrl == null) && !doc.querySelector("#ts-yt-watch") && !doc.querySelector("#ts-yt-remove"));
+  check("the new tip points at maker channels", R.TIPS.some(function (t) { return t.indexOf("maker's own channel") !== -1 && t.indexOf("manual wins") !== -1; }));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

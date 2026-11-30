@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "113";
+  var APP_VERSION = "114";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -243,6 +243,7 @@
     "Keep the toilet bowl seal supple and it will hold water for years: silicone plumber's grease on a gloved finger, or a pour-in seal lubricant if you'd rather not reach in. Never petroleum jelly, bleach, or abrasive cleaners. They ruin the rubber.",
     "When a window sticks shut, never force it. Silicone spray where the glass meets the seal, let it soak, and slide a credit card around the gasket to break it free. Then wash the seals and wipe on 303 or silicone so it does not stick again.",
     "Slide seals stick and fold when they dry out. Wipe them clean and treat the seals with 303 every few months. Keep silicone and grease off the slide mechanism. Never force a room that hesitates. Stop and free the seal by hand.",
+    "YouTube is full of fix-it videos. Trust the maker's own channel first — search the maker and your model — because a generic video can contradict your manual, and the manual wins.",
   ];
 
   /* Per-job guidance on the job sheet (v72, Nov 16: Rick — every
@@ -504,6 +505,58 @@
     return '<div id="ts-guidance">' +
       '<div class="title">Why it counts</div><p>' + esc(g.why) + '</p>' +
       '<div class="title">What to check</div><p>' + esc(g.look) + '</p></div>';
+  }
+
+  /* ---------------- per-job videos (v114, Nov 30: Rick — people research
+     jobs on video, so each job sheet can search YouTube or Rumble and save
+     one video the owner trusts. The app prescribes nothing and the library
+     on Rumble is thin, so both doors stay open: the search opens outside
+     the app, the pick is the owner's, and the saved link never leaves the
+     device. The manual still wins over any video. */
+  function videoSearchQuery(task, rig) {
+    var parts = [(task && task.title) || "", "RV"];
+    var who = rig ? [rig.year, rig.make, rig.model].filter(Boolean).join(" ") : "";
+    if (who) parts.push(who);
+    return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+  function youtubeSearchURL(task, rig) {
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(videoSearchQuery(task, rig));
+  }
+  function rumbleSearchURL(task, rig) {
+    return "https://rumble.com/search/video?q=" + encodeURIComponent(videoSearchQuery(task, rig));
+  }
+  function videoHost(url) {
+    var m = String(url || "").trim().match(/^https?:\/\/([^\/:?#]+)/i);
+    return m ? m[1].toLowerCase() : "";
+  }
+  function isVideoURL(url) {
+    var host = videoHost(url);
+    return host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com" ||
+      host === "youtu.be" || host === "rumble.com" || host === "www.rumble.com";
+  }
+  function videoSite(url) {
+    var host = videoHost(url);
+    if (host === "rumble.com" || host === "www.rumble.com") return "Rumble";
+    if (host) return "YouTube";
+    return "";
+  }
+  function videoHTML(task, rig) {
+    var saved = task.videoUrl || "";
+    var site = videoSite(saved);
+    var html = '<div id="ts-video">' +
+      '<div class="title">See it done</div>' +
+      '<p class="sub">Folks research jobs on video. Search YouTube or Rumble, watch, and save the one you trust. It stays on this device, and it\'s your pick, not ours.</p>' +
+      '<div class="btnrow"><a class="btn ghost block" id="ts-yt-search" href="' + esc(youtubeSearchURL(task, rig)) + '" target="_blank" rel="noopener">Search YouTube for this job</a></div>' +
+      '<div class="btnrow"><a class="btn ghost block" id="ts-rumble-search" href="' + esc(rumbleSearchURL(task, rig)) + '" target="_blank" rel="noopener">Search Rumble for this job</a></div>';
+    if (saved) {
+      html += '<div class="row"><div class="grow"><div class="title">Your saved ' + esc(site) + ' video</div></div>' +
+        '<a class="btn ghost" id="ts-yt-watch" href="' + esc(saved) + '" target="_blank" rel="noopener">Watch</a>' +
+        '<button class="btn ghost" id="ts-yt-remove" type="button">Remove</button></div>';
+    }
+    html += '<div class="field"><label for="ts-yt-url">Save a video link for this job</label>' +
+      '<input id="ts-yt-url" inputmode="url" placeholder="Paste a YouTube or Rumble link" value="' + esc(saved) + '" /></div>' +
+      '<div class="btnrow"><button class="btn ghost block" id="ts-yt-save" type="button">' + (saved ? "Replace saved video" : "Save video") + '</button></div></div>';
+    return html;
   }
 
   /* ---------------- platform guards (mirror the Bible app pattern) ------- */
@@ -4475,6 +4528,7 @@
       (task.caution ? '<p><b>⚠️ Needs care.</b> Read the guidance below before you start this one.</p>' : '') +
       (task.needsPro ? proLine(task) : '') +
       guidanceHTML(task) +
+      videoHTML(task, rig) +
       '<div class="row"><div class="grow"><div class="title">Every</div><div class="sub">Cadence, when it repeats</div></div><b>' +
       [task.intervalMonths ? task.intervalMonths + " mo" : null, task.intervalMiles ? num(task.intervalMiles) + " mi" : null, task.intervalGenHours ? num(task.intervalGenHours) + " hrs" : null].filter(Boolean).join(" · ") + '</b></div>' +
       (task.lastDoneAt ? '<div class="row"><div class="grow"><div class="title">Last done</div></div><b>' + esc(fmtDate(task.lastDoneAt)) + '</b></div>' : '') +
@@ -4498,6 +4552,19 @@
       if (!confirm("Delete this task from the book?")) return;
       store.tasks = store.tasks.filter(function (t) { return t.id !== task.id; });
       save(); scheduleReminders(); closeSheet(); renderLogbook();
+    });
+    var ytSave = $("#ts-yt-save");
+    if (ytSave) ytSave.addEventListener("click", function () {
+      var url = $("#ts-yt-url").value.trim();
+      if (!url) { toast("Paste a YouTube or Rumble link first."); return; }
+      if (!isVideoURL(url)) { toast("That doesn't look like a YouTube or Rumble link — paste the link from the video's Share button."); return; }
+      task.videoUrl = url;
+      save(); openTaskSheet(task.id); toast("Video saved to this job.");
+    });
+    var ytRemove = $("#ts-yt-remove");
+    if (ytRemove) ytRemove.addEventListener("click", function () {
+      task.videoUrl = null;
+      save(); openTaskSheet(task.id); toast("Video removed.");
     });
   }
   /* Fix a task after the fact — the words, the rhythm, or when it's due.
@@ -5351,6 +5418,7 @@
     photoPendingSet: function () { return !!photoPending; },
     setTheme: setTheme, currentTheme: currentTheme,
     printChecklistRun: printChecklistRun, printDueTasks: printDueTasks, sanitizeDose: sanitizeDose, fracCup: fracCup,
+    videoSearchQuery: videoSearchQuery, youtubeSearchURL: youtubeSearchURL, rumbleSearchURL: rumbleSearchURL, isVideoURL: isVideoURL, videoSite: videoSite,
     nextUpTasks: nextUpTasks,
     rigMode: rigMode, riskTierFor: riskTierFor, focusTasks: focusTasks, focusCompare: focusCompare, worthDoingNow: worthDoingNow, focusWhy: focusWhy, numbersNeedUpdate: numbersNeedUpdate, openModeSwitchSheet: openModeSwitchSheet,
     sortOpenTasks: sortOpenTasks,
