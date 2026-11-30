@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 122"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 123"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1190,6 +1190,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the trip row shows miles and money", doc.querySelector("#trips-list").textContent.includes("300 miles") && doc.querySelector("#trips-list").textContent.includes("$241.00"));
   R.showScreen("home"); await sleep(20);
   check("the Home trips card shows the latest trip", doc.querySelector("#home-trips").textContent.includes("Test Smokies run") && doc.querySelector("#home-trips").textContent.includes("$241.00"));
+
 
 
 
@@ -3052,13 +3053,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 122") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 123") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 122") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 123") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3377,6 +3378,30 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#fx-delete").click(); await sleep(20);
   homeBox.value = ""; homeBox.dispatchEvent(new window.Event("input", { bubbles: true })); await sleep(20);
   check("the search fix is taken back out", !R.fixesFor(R.activeRig()).some(function (f) { return f.title === "Test seal fix"; }));
+
+  /* ---- 104. Fix costs count (v123) ---- */
+  console.log("== 104. fix costs ==");
+  // Nov 30 (Rick): a fix is money the rig cost — it belongs in the
+  // More cost card and the cost-per-mile number, as its own Fixes bar.
+  var rig104 = R.activeRig();
+  var year104 = new Date().getFullYear();
+  var before104 = R.costsForYear(rig104.id, year104);
+  R.openFixSheet(null); await sleep(20);
+  setVal("#fx-title", "Test cost fix");
+  setVal("#fx-date", year104 + "-06-15");
+  setVal("#fx-cost", "50");
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  var after104 = R.costsForYear(rig104.id, year104);
+  check("the year total counts the fix", after104.total === before104.total + 50);
+  check("fixes get their own bar", (after104.byCat["Fixes"] || 0) === (before104.byCat["Fixes"] || 0) + 50);
+  var cpm104 = R.costPerMile(rig104);
+  check("cost per mile counts the fix", !!cpm104 && cpm104.total >= 50);
+  R.showScreen("more"); await sleep(20);
+  check("the More card shows the Fixes bar", doc.querySelector("#costs-body").textContent.indexOf("Fixes") !== -1);
+  var costFix = R.fixesFor(rig104).find(function (f) { return f.title === "Test cost fix"; });
+  R.openFixSheet(costFix.id); await sleep(20);
+  doc.querySelector("#fx-delete").click(); await sleep(20);
+  check("the cost fix is taken back out", !R.fixesFor(rig104).some(function (f) { return f.title === "Test cost fix"; }));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

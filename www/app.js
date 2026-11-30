@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "122";
+  var APP_VERSION = "123";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1102,6 +1102,14 @@
       if (p.taskId) { var t = store.tasks.find(function (x) { return x.id === p.taskId; }); if (t) cat = t.category; }
       byCat[cat] = (byCat[cat] || 0) + c;
     });
+    /* Fixes count too — a repair is money the rig cost, the same as a
+       job or a part. A fix with no date stays out of the year total. */
+    var rigForFixes = (store.rigs || []).find(function (r) { return r.id === rigId; });
+    if (rigForFixes) fixesFor(rigForFixes).filter(function (f) { return f.date && f.date.indexOf(String(year)) === 0; }).forEach(function (f) {
+      var c = Number(f.cost) || 0;
+      total += c;
+      byCat["Fixes"] = (byCat["Fixes"] || 0) + c;
+    });
     return { logs: logs, total: total, byCat: byCat };
   }
   function costPerMile(rig) {
@@ -1112,6 +1120,7 @@
     if (!miles || miles <= 0) return null;
     var total = logs.reduce(function (s, l) { return s + (Number(l.cost) || 0); }, 0);
     total += (store.parts || []).filter(function (p) { return p.rigId === rig.id && p.bought; }).reduce(function (s, p) { return s + (Number(p.boughtCost) || 0); }, 0);
+    total += fixesFor(rig).reduce(function (s, f) { return s + (Number(f.cost) || 0); }, 0);
     return { perMile: total / miles, miles: miles, total: total };
   }
 
