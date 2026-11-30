@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "121";
+  var APP_VERSION = "122";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -2107,18 +2107,37 @@
       return d.status.level !== "done" &&
         (d.task.title + " " + d.task.category + " " + (d.task.note || "")).toLowerCase().indexOf(homeSearchQuery) !== -1;
     });
-    if (!hits.length) {
+    /* Fixes are part of the book too: the same search finds them, in
+       their own group, and tapping one opens the fix itself. */
+    var fixHits = fixesFor(rig).filter(function (f) {
+      return ((f.title || "") + " " + (f.note || "") + " " + (f.who || "")).toLowerCase().indexOf(homeSearchQuery) !== -1;
+    });
+    if (!hits.length && !fixHits.length) {
       host.innerHTML = '<div class="card"><p class="muted">Nothing on the books matches "' + esc(homeSearchQuery) + '".</p></div>';
       return;
     }
-    host.innerHTML = '<div class="card"><div class="page-head">Found in the book</div>' + hits.map(function (d) {
-      var dot = d.status.level === "overdue" ? "red" : d.status.level === "soon" ? "amber" : "green";
-      return '<div class="row" data-task="' + d.task.id + '" style="cursor:pointer"><span class="dot ' + dot + '"></span>' +
-        '<div class="grow"><div class="title">' + esc(d.task.title) + '</div><div class="sub">' + esc(d.task.category) + '</div></div>' +
-        '<span class="pill ' + dot + '">' + esc(d.status.text) + '</span></div>';
-    }).join("") + "</div>";
+    var html = "";
+    if (hits.length) {
+      html += '<div class="card"><div class="page-head">Found in the book</div>' + hits.map(function (d) {
+        var dot = d.status.level === "overdue" ? "red" : d.status.level === "soon" ? "amber" : "green";
+        return '<div class="row" data-task="' + d.task.id + '" style="cursor:pointer"><span class="dot ' + dot + '"></span>' +
+          '<div class="grow"><div class="title">' + esc(d.task.title) + '</div><div class="sub">' + esc(d.task.category) + '</div></div>' +
+          '<span class="pill ' + dot + '">' + esc(d.status.text) + '</span></div>';
+      }).join("") + "</div>";
+    }
+    if (fixHits.length) {
+      html += '<div class="card"><div class="page-head">Found in Fixes</div>' + fixHits.map(function (f) {
+        var sub = [f.date ? fmtDate(f.date) : "", f.who || ""].filter(Boolean).join(" · ");
+        return '<div class="row" data-fix-hit="' + f.id + '" style="cursor:pointer"><div class="grow"><div class="title">' + esc(f.title) + '</div>' +
+          '<div class="sub">' + esc(sub || "Fix") + '</div></div></div>';
+      }).join("") + "</div>";
+    }
+    host.innerHTML = html;
     $all("[data-task]", host).forEach(function (el) {
       el.addEventListener("click", function () { openTaskSheet(el.getAttribute("data-task")); });
+    });
+    $all("[data-fix-hit]", host).forEach(function (el) {
+      el.addEventListener("click", function () { openFixSheet(el.getAttribute("data-fix-hit")); });
     });
   }
 
@@ -3560,6 +3579,21 @@
      your pros, or someone else), and what fixed it. Free core,
      on-device only, ships empty for everyone. A fix keeps its
      who-name even if the pro later leaves your pros, the way jobs do. */
+  /* Common fixes, in our own words — one tap fills the sheet, and the
+     owner edits before saving. Titles and steps come from the fixes
+     already verified for this rig (toilet seal, faucet swivel, stuck
+     windows, slide seals, sanitize, holding tanks, freeze bypass);
+     nothing is lifted from any group or post. Starters only ever
+     appear on a new fix, never when changing one already written. */
+  var FIX_STARTERS = [
+    { short: "Toilet seal", title: "Toilet seal won't hold water", note: "Hold the flush ball open, press the seal edge back into place, pour in a quart of hot tap water and let it cool. Silicone grease on the seal; never petroleum. Seal kit 385311641." },
+    { short: "Faucet swivel", title: "Faucet leaks at the swivel, hot water only", note: "Swivel O-rings plus silicone plumber's grease only, no petroleum. Check the hot supply connection under the sink while hot water runs." },
+    { short: "Stuck window", title: "Window stuck shut", note: "Silicone soak along the gasket, a credit card between glass and gasket, lift both handles evenly. No force, no regular WD-40, no Vaseline on rubber." },
+    { short: "Slide seals", title: "Slide seals need care", note: "303 Aerospace Protectant on the rubber seals only. Nothing on the slide mechanism — no silicone, grease, or WD-40 on tubes or chains." },
+    { short: "Sanitize water", title: "Sanitize the fresh-water system", note: "1/4 cup unscented bleach per 15 gallons, dwell at least 4 hours, flush until no chlorine smell. Remove the filter cartridge first." },
+    { short: "Holding tanks", title: "Clean the holding tanks", note: "Calgon water softener plus Dawn in several gallons of warm water, add water, drive, soak overnight if heavy, then dump and flush." },
+    { short: "Freeze bypass", title: "Freeze coming, rig still in use", note: "Bypass on, drain the water heater, antifreeze in the traps and toilet bowl. Reopen the bypass when setting up again." }
+  ];
   function fixesFor(rig) {
     if (!rig.fixes || !Array.isArray(rig.fixes)) rig.fixes = [];
     return rig.fixes;
@@ -3624,6 +3658,9 @@
       '<option value="__other"' + (whoVal === "__other" ? " selected" : "") + '>Someone else</option>';
     openSheet(
       sheetHead(fix ? "One fix" : "Add a fix", "What broke, what fixed it, what it cost, and who did it.") +
+      (!fix ? '<div class="field"><label>Start from a common fix</label><div class="btnrow" style="margin-top:.2rem">' +
+        FIX_STARTERS.map(function (s, i) { return '<button class="btn small secondary" type="button" data-fix-starter="' + i + '">' + esc(s.short || s.title) + '</button>'; }).join("") +
+        '</div></div>' : "") +
       '<div class="field"><label for="fx-title">What broke?</label><input id="fx-title" value="' + esc(draft.title) + '" placeholder="e.g. Toilet seal" /></div>' +
       '<div class="field"><label for="fx-date">When was it fixed?</label><input id="fx-date" type="date" value="' + esc(draft.date || "") + '" /></div>' +
       '<div class="field"><label for="fx-cost">What it cost</label><input id="fx-cost" inputmode="decimal" value="' + esc(draft.cost === "" || draft.cost == null ? "" : String(draft.cost)) + '" placeholder="e.g. 33.99" /></div>' +
@@ -3634,6 +3671,15 @@
       (fix ? '<div class="btnrow"><button class="btn ghost block" id="fx-delete" type="button">Take it out</button></div>' : '')
     );
     wireClose(sheetHost);
+    $all("[data-fix-starter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var s = FIX_STARTERS[Number(btn.getAttribute("data-fix-starter"))];
+        if (!s) return;
+        $("#fx-title").value = s.title;
+        $("#fx-note").value = s.note;
+        $("#fx-title").focus();
+      });
+    });
     $("#fx-who").addEventListener("change", function () {
       $("#fx-who-other-wrap").hidden = $("#fx-who").value !== "__other";
     });
@@ -5896,7 +5942,7 @@
     proPaywallHTML: proPaywallHTML, openProPaywall: openProPaywall,
     boughtPartsFor: boughtPartsFor, pwStatus: pwStatus, renderBoughtParts: renderBoughtParts, openBoughtPartSheet: openBoughtPartSheet,
     registerFor: registerFor, renderRegister: renderRegister, openRegisterSheet: openRegisterSheet, importRegisterCSV: importRegisterCSV,
-    fixesFor: fixesFor, fixesTotals: fixesTotals, renderFixes: renderFixes, openFixSheet: openFixSheet,
+    fixesFor: fixesFor, fixesTotals: fixesTotals, renderFixes: renderFixes, openFixSheet: openFixSheet, FIX_STARTERS: FIX_STARTERS,
     openPhotoLarge: openPhotoLarge,
     bugReportMailto: bugReportMailto, openBugReport: openBugReport,
     ideaMailto: ideaMailto, openIdea: openIdea,

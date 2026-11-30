@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 121"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 122"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1190,6 +1190,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the trip row shows miles and money", doc.querySelector("#trips-list").textContent.includes("300 miles") && doc.querySelector("#trips-list").textContent.includes("$241.00"));
   R.showScreen("home"); await sleep(20);
   check("the Home trips card shows the latest trip", doc.querySelector("#home-trips").textContent.includes("Test Smokies run") && doc.querySelector("#home-trips").textContent.includes("$241.00"));
+
 
 
   console.log("\n" + pass + " passed, " + fail + " failed");
@@ -3051,13 +3052,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 121") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 122") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 121") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 122") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3337,6 +3338,45 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   R.openFixSheet(fx2.id); await sleep(20);
   doc.querySelector("#fx-delete").click(); await sleep(20);
   check("the list is empty again after both fixes are taken out", R.fixesFor(R.activeRig()).length === 0);
+
+  /* ---- 103. Fix starters (v122) ---- */
+  console.log("== 103. fix starters ==");
+  // Nov 30 (Rick): the common fixes as one-tap starters, written in
+  // our own words from the fixes already verified for this rig —
+  // never lifted from any group or post. Starters fill the sheet;
+  // the owner edits before saving.
+  check("seven starters, all our words", R.FIX_STARTERS.length === 7 && R.FIX_STARTERS.every(function (s) { return s.title && s.note && s.short; }));
+  R.showScreen("fixes"); await sleep(20);
+  doc.querySelector("#fx-add-btn").click(); await sleep(20);
+  var starterBtns = doc.querySelectorAll("[data-fix-starter]");
+  check("the add sheet offers the starters", starterBtns.length === 7);
+  starterBtns[0].click(); await sleep(20);
+  check("a starter fills the title", doc.querySelector("#fx-title").value === R.FIX_STARTERS[0].title);
+  check("a starter fills the steps", doc.querySelector("#fx-note").value === R.FIX_STARTERS[0].note);
+  check("the steps stay editable", (function () { setVal("#fx-note", "Edited steps"); return doc.querySelector("#fx-note").value === "Edited steps"; })());
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  check("a starter fix saves under its title", R.fixesFor(R.activeRig()).some(function (f) { return f.title === R.FIX_STARTERS[0].title; }));
+  var savedFix = R.fixesFor(R.activeRig()).find(function (f) { return f.title === R.FIX_STARTERS[0].title; });
+  R.openFixSheet(savedFix.id); await sleep(20);
+  check("changing a fix shows no starters", doc.querySelectorAll("[data-fix-starter]").length === 0);
+  doc.querySelector("#fx-delete").click(); await sleep(20);
+  check("the starter fix is taken back out", !R.fixesFor(R.activeRig()).some(function (f) { return f.title === R.FIX_STARTERS[0].title; }));
+  check("the guide teaches the starters", doc.querySelector("#screen-guide").textContent.indexOf("start from a common fix") !== -1);
+  // The front-page search finds fixes too, in their own group.
+  R.openFixSheet(null); await sleep(20);
+  setVal("#fx-title", "Test seal fix");
+  setVal("#fx-note", "Front page search check");
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  R.showScreen("home"); await sleep(20);
+  var homeBox = doc.querySelector("#home-search");
+  homeBox.value = "seal fix"; homeBox.dispatchEvent(new window.Event("input", { bubbles: true })); await sleep(20);
+  var homeHits = doc.querySelector("#home-search-results").innerHTML;
+  check("the front search finds the fix", homeHits.includes("Test seal fix") && homeHits.includes("Found in Fixes"));
+  doc.querySelector('#home-search-results [data-fix-hit]').click(); await sleep(20);
+  check("tapping a found fix opens it", doc.querySelector("#fx-title") && doc.querySelector("#fx-title").value === "Test seal fix");
+  doc.querySelector("#fx-delete").click(); await sleep(20);
+  homeBox.value = ""; homeBox.dispatchEvent(new window.Event("input", { bubbles: true })); await sleep(20);
+  check("the search fix is taken back out", !R.fixesFor(R.activeRig()).some(function (f) { return f.title === "Test seal fix"; }));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
