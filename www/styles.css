@@ -300,8 +300,12 @@ a.pill{ color:var(--ink); text-decoration:none; margin-left:0; }
 }
 .sheet{
   background:var(--bg-page); width:100%; max-width:640px; max-height:88vh; overflow-y:auto;
+  overscroll-behavior:contain; /* a sheet scrolled to its end must not drag the page behind it (Nov 30) */
   border-radius:16px 16px 0 0; padding:1.2rem 1.2rem 2rem; border-top:3px solid var(--red);
 }
+/* While a sheet is open the page behind it stays put (Nov 30) — both
+   locks, so the page cannot scroll under the sheet in any web view. */
+html.sheet-open, body.sheet-open{ overflow:hidden; }
 .sheet h2{ margin-top:0; }
 .sheet-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; }
 .sheet-head h2{ margin:0; }

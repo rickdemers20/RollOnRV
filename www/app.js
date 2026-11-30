@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "119";
+  var APP_VERSION = "120";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -3769,13 +3769,19 @@
     var oldHead = oldSheet ? (oldSheet.querySelector("h2") || {}).textContent : "";
     sheetHost.innerHTML = '<div class="sheet-backdrop"><div class="sheet" role="dialog">' + html + "</div></div>";
     sheetHost.hidden = false;
+    /* Nov 30 (Rick): scrolling a sheet to its end used to drag the
+       page behind it up or down — you could see it moving through
+       the gap above the sheet. While any sheet is open the page
+       behind it does not scroll — the sheet keeps its own scroll. */
+    document.body.classList.add("sheet-open");
+    document.documentElement.classList.add("sheet-open");
     var newSheet = sheetHost.querySelector(".sheet");
     if (oldHead && newSheet && (newSheet.querySelector("h2") || {}).textContent === oldHead) newSheet.scrollTop = oldTop;
     $(".sheet-backdrop", sheetHost).addEventListener("click", function (e) {
       if (e.target.classList.contains("sheet-backdrop")) closeSheet();
     });
   }
-  function closeSheet() { if (sheetHost) { sheetHost.hidden = true; sheetHost.innerHTML = ""; } }
+  function closeSheet() { if (sheetHost) { sheetHost.hidden = true; sheetHost.innerHTML = ""; document.body.classList.remove("sheet-open"); document.documentElement.classList.remove("sheet-open"); } }
   function sheetHead(title, sub) {
     /* The Close button sits beside the title (Nov 15: it used to ride
        up on a negative margin and cover the subtitle's last words —

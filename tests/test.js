@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 119"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 120"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -3050,13 +3050,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 119") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 120") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 119") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 120") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3270,6 +3270,19 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   click(doc.querySelector("#eq-save")); await sleep(20);
   doc.querySelector("#sheet-host [data-close]").click(); await sleep(20);
   check("closing the offer carries the chain onward", doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
+
+  /* ---- 101. Sheet scroll stays in the sheet (v120) ---- */
+  console.log("== 101. sheet scroll lock ==");
+  // Nov 30 (Rick): opening an item on the rig page and scrolling to
+  // the bottom of the sheet dragged the page behind it. The sheet
+  // keeps its own scroll now; the page behind it stays put until
+  // the sheet closes.
+  R.openRegisterSheet(null); await sleep(20);
+  check("opening a sheet locks the page behind it", doc.body.classList.contains("sheet-open") && doc.documentElement.classList.contains("sheet-open"));
+  check("the sheet contains its own scroll", /\.sheet\s*\{[^}]*overscroll-behavior:\s*contain/.test(css));
+  check("the lock rule hides the page overflow", /sheet-open\s*\{[^}]*overflow:\s*hidden/.test(css));
+  doc.querySelector("#sheet-host [data-close]").click(); await sleep(20);
+  check("closing the sheet unlocks the page", !doc.body.classList.contains("sheet-open") && !doc.documentElement.classList.contains("sheet-open"));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
