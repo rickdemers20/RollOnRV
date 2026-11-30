@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "117";
+  var APP_VERSION = "118";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -2965,8 +2965,11 @@
        numbers on his model-numbers sheet are small. The photo travels
        the same proven path as a Vault PDF: its own page in real Safari,
        full-width, where a pinch zooms right in. Stored photos are
-       downscaled to 1024px on the long side, which reads fine zoomed. */
+       downscaled to 1024px on the long side, which reads fine zoomed.
+       The hint line teaches the two gestures at the moment of need:
+       Safari's Share sheet is where Print and Save live. */
     openPrintPage('<h1 style="font-family:Georgia,serif">' + esc(name || "Photo") + '</h1>' +
+      '<p style="font-family:Georgia,serif">Pinch to zoom in. Tap Share to print it or save a copy.</p>' +
       '<img src="' + esc(photo) + '" style="width:100%;height:auto" />');
   }
   var vaultImportTarget = null;
@@ -3082,11 +3085,11 @@
     function renderAttachment() {
       var field = $("#vd-attach-field"); if (!field) return;
       if (draft.photo) {
-        field.innerHTML = '<label>Photo of the paper</label><div class="thumbs"><img id="vd-photo-thumb" src="' + esc(draft.photo) + '" alt="Document photo" style="cursor:pointer" /></div><div class="btnrow"><button class="btn secondary block" id="vd-photo-view" type="button">View the photo large</button></div><div class="btnrow"><button class="btn ghost block" id="vd-attach-remove" type="button">Take the photo out</button></div>';
+        field.innerHTML = '<label>Photo of the paper</label><div class="thumbs"><img id="vd-photo-thumb" src="' + esc(draft.photo) + '" alt="Document photo" style="cursor:pointer" /></div><div class="btnrow"><button class="btn secondary block" id="vd-photo-view" type="button">View, print, or save the photo</button></div><div class="btnrow"><button class="btn ghost block" id="vd-attach-remove" type="button">Take the photo out</button></div>';
       } else if (draft.file) {
         var size = draft.file.size >= 1048576 ? (draft.file.size / 1048576).toFixed(1) + " MB" : Math.round(draft.file.size / 1024) + " KB";
         field.innerHTML = '<label>The file</label><div class="row"><div style="font-size:1.6rem" aria-hidden="true">📄</div><div class="grow"><div class="title">' + esc(draft.file.name) + '</div><div class="sub">' + esc(size) + '</div></div></div>' +
-          '<div class="btnrow"><button class="btn secondary block" id="vd-file-view" type="button">View the file</button></div>' +
+          '<div class="btnrow"><button class="btn secondary block" id="vd-file-view" type="button">View, print, or save the file</button></div>' +
           '<div class="btnrow"><button class="btn ghost block" id="vd-attach-remove" type="button">Take the file out</button></div>';
       } else {
         field.innerHTML = '<label>Photo of the paper, or the file itself</label><div class="btnrow"><button class="btn secondary block" id="vd-photo" type="button">📷 Add a photo</button></div>' +
