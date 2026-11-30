@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "115";
+  var APP_VERSION = "116";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1836,6 +1836,7 @@
     if (name === "pros") renderPros();
     if (name === "storage") renderStorage();
     if (name === "vault") renderVault();
+    if (name === "pw") renderBoughtParts();
     if (name === "fuel") renderFuel();
     if (name === "trips") renderTrips();
     if (name === "more") renderMore();
@@ -3106,6 +3107,103 @@
     /* Same as the Find it sheets (Nov 19, v80): focus the name field
        on open so the keyboard lands in it straight away. */
     $("#vd-name").focus();
+  }
+
+  /* ---------------- Parts & warranties (Pro) ------------------------------ */
+  /* Nov 30: Rick — the paywall has promised "parts & warranty tracking"
+     since the first submission, and it was the one Pro promise with
+     nothing behind it. This is it, and it follows the paywall's own
+     words: every part you bought, what it cost, and when its warranty
+     runs out. A part lives on the rig (like a Vault document), not on
+     the shopping list — "Parts to get" is what you still need to buy;
+     this is what is already on the rig. Give a part a warranty date
+     and the list flags it before it runs out, the same way the Vault
+     flags a lapsing document. No photo here — the receipt photo lives
+     in the Vault if you want it; the note says so. */
+  function boughtPartsFor(rig) {
+    if (!rig.boughtParts || !Array.isArray(rig.boughtParts)) rig.boughtParts = [];
+    return rig.boughtParts;
+  }
+  function pwStatus(part) {
+    var days = vaultDaysUntil(part.warrantyUntil);
+    if (days === null) return { level: "none", text: "" };
+    if (days < 0) return { level: "expired", text: "Warranty ended " + fmtDate(part.warrantyUntil) };
+    if (days === 0) return { level: "soon", text: "Warranty ends today" };
+    if (days <= 30) return { level: "soon", text: "Warranty ends in " + days + (days === 1 ? " day" : " days") };
+    return { level: "none", text: "Warranty until " + fmtDate(part.warrantyUntil) };
+  }
+  function renderBoughtParts() {
+    var rig = activeRig(); if (!rig) { showScreen("setup"); return; }
+    var parts = boughtPartsFor(rig).slice();
+    parts.sort(function (a, b) {
+      var sa = pwStatus(a), sb = pwStatus(b);
+      var rank = { expired: 0, soon: 1, none: 2 };
+      if (rank[sa.level] !== rank[sb.level]) return rank[sa.level] - rank[sb.level];
+      if (a.warrantyUntil && b.warrantyUntil) return a.warrantyUntil < b.warrantyUntil ? -1 : 1;
+      if (a.warrantyUntil) return -1;
+      if (b.warrantyUntil) return 1;
+      return a.name < b.name ? -1 : 1;
+    });
+    var host = $("#pw-list");
+    if (!parts.length) {
+      host.innerHTML = '<p class="muted">Nothing tracked yet — add the parts already on your rig: what it is, what it cost, and when its warranty runs out. The list flags anything running out soon, so a claim never slips past its date. The receipt photo lives in the Document Vault if you want it.</p>';
+      return;
+    }
+    var attention = parts.filter(function (p) { var s = pwStatus(p); return s.level === "expired" || s.level === "soon"; });
+    var rest = parts.filter(function (p) { return pwStatus(p).level === "none"; });
+    function row(p) {
+      var s = pwStatus(p);
+      var pill = s.level === "expired" ? '<span class="pill red">' + esc(s.text) + '</span>' : s.level === "soon" ? '<span class="pill amber">' + esc(s.text) + '</span>' : (s.text ? '<span class="pill green">' + esc(s.text) + '</span>' : "");
+      var sub = [];
+      if (p.partNo) sub.push("Part " + p.partNo);
+      if (p.vendor) sub.push(p.vendor);
+      if (p.boughtDate) sub.push("Bought " + fmtDate(p.boughtDate));
+      return '<div class="row" data-open-pw="' + p.id + '" style="cursor:pointer">' +
+        '<div class="grow"><div class="title">' + esc(p.name) + (p.cost ? ' · ' + esc(money(p.cost)) : "") + '</div>' +
+        '<div class="sub">' + esc(sub.join(" · ") || "No details yet") + (p.note ? " · " + esc(p.note) : "") + '</div></div>' + pill + '</div>';
+    }
+    host.innerHTML = (attention.length ? '<div class="check-group">Needs attention</div>' + attention.map(row).join("") : "") +
+      (rest.length ? '<div class="check-group">Everything else</div>' + rest.map(row).join("") : "") +
+      '<p class="small muted">Tap a part to change it or take it out.</p>';
+    $all("[data-open-pw]", host).forEach(function (el) {
+      el.addEventListener("click", function () { openBoughtPartSheet(el.getAttribute("data-open-pw")); });
+    });
+  }
+  function openBoughtPartSheet(partId) {
+    var rig = activeRig(); if (!rig) return;
+    var list = boughtPartsFor(rig);
+    var part = partId ? list.find(function (p) { return p.id === partId; }) : null;
+    var draft = part ? JSON.parse(JSON.stringify(part)) : { id: uid(), name: "", partNo: "", cost: "", boughtDate: "", warrantyUntil: "", vendor: "", note: "" };
+    openSheet(
+      sheetHead(part ? "One part" : "Add a part", "What it is, what it cost, and when its warranty runs out.") +
+      '<div class="field"><label for="pw-name">What is it?</label><input id="pw-name" value="' + esc(draft.name) + '" placeholder="e.g. Water pump" /></div>' +
+      '<div class="field"><label for="pw-partno">Part number (if it has one)</label><input id="pw-partno" value="' + esc(draft.partNo || "") + '" placeholder="e.g. 385311658" /></div>' +
+      '<div class="field"><label for="pw-cost">What it cost</label><input id="pw-cost" inputmode="decimal" value="' + esc(draft.cost === "" || draft.cost == null ? "" : String(draft.cost)) + '" placeholder="e.g. 33.99" /></div>' +
+      '<div class="field"><label for="pw-bought">Date bought</label><input id="pw-bought" type="date" value="' + esc(draft.boughtDate || "") + '" /></div>' +
+      '<div class="field"><label for="pw-warranty">Warranty runs out (if it has one)</label><input id="pw-warranty" type="date" value="' + esc(draft.warrantyUntil || "") + '" /></div>' +
+      '<div class="field"><label for="pw-vendor">Where it came from</label><input id="pw-vendor" value="' + esc(draft.vendor || "") + '" placeholder="e.g. Walmart" /></div>' +
+      '<div class="field"><label for="pw-note">Note</label><textarea id="pw-note" placeholder="e.g. Receipt photo is in the Vault.">' + esc(draft.note || "") + '</textarea></div>' +
+      '<div class="btnrow"><button class="btn block" id="pw-save" type="button">Save this part</button></div>' +
+      (part ? '<div class="btnrow"><button class="btn ghost block" id="pw-delete" type="button">Take it out</button></div>' : '')
+    );
+    wireClose(sheetHost);
+    $("#pw-save").addEventListener("click", function () {
+      var name = $("#pw-name").value.trim();
+      if (!name) { toast("Give the part a name first."); return; }
+      draft.name = name; draft.partNo = $("#pw-partno").value.trim();
+      draft.cost = $("#pw-cost").value.trim() === "" ? "" : Number($("#pw-cost").value);
+      draft.boughtDate = $("#pw-bought").value; draft.warrantyUntil = $("#pw-warranty").value;
+      draft.vendor = $("#pw-vendor").value.trim(); draft.note = $("#pw-note").value.trim();
+      if (!part) list.push(draft);
+      else { var i = list.findIndex(function (x) { return x.id === part.id; }); if (i >= 0) list[i] = draft; }
+      save(); closeSheet(); renderBoughtParts(); toast("Saved — it's on the list.");
+    });
+    if (part) $("#pw-delete").addEventListener("click", function () {
+      if (!confirm("Take " + part.name + " off the list?")) return;
+      rig.boughtParts = list.filter(function (x) { return x.id !== part.id; });
+      save(); closeSheet(); renderBoughtParts();
+    });
+    $("#pw-name").focus();
   }
 
   /* ---------------- Ownership report (Pro) -------------------------------- */
@@ -5228,6 +5326,8 @@
     /* The Vault is Pro only: a free user gets the paywall, a Pro user
        gets the screen. */
     $("#vault-open-btn").addEventListener("click", function () { if (isPro()) showScreen("vault"); else openProPaywall(); });
+    $("#pw-open-btn").addEventListener("click", function () { if (isPro()) showScreen("pw"); else openProPaywall(); });
+    $("#pw-add-btn").addEventListener("click", function () { openBoughtPartSheet(null); });
     /* The report is Pro only too: a free user gets the paywall. View &
        share opens the report as its own page — Share → Save to Files
        as a PDF is the hand-it-to-the-buyer path. */
@@ -5258,6 +5358,8 @@
     });
     $("#vault-back-btn").addEventListener("click", function () { showScreen("more"); });
     $("#vault-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
+    $("#pw-back-btn").addEventListener("click", function () { showScreen("more"); });
+    $("#pw-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
     $("#storage-add-btn").addEventListener("click", function () { openStorageItemSheet(null, null); });
     $("#storage-bay-btn").addEventListener("click", function () { openStorageCompartmentSheet(null); });
     $("#storage-print-btn").addEventListener("click", function () { printStorageList(); });
@@ -5405,6 +5507,7 @@
     proStoreState: function () { return { initialized: proStoreInitialized, ready: proStoreReadyFired, initSettled: proStoreInitSettled, diag: proStoreDiag }; },
     proSubscribe: proSubscribe, proRestorePurchases: proRestorePurchases,
     proPaywallHTML: proPaywallHTML, openProPaywall: openProPaywall,
+    boughtPartsFor: boughtPartsFor, pwStatus: pwStatus, renderBoughtParts: renderBoughtParts, openBoughtPartSheet: openBoughtPartSheet,
     bugReportMailto: bugReportMailto, openBugReport: openBugReport,
     ideaMailto: ideaMailto, openIdea: openIdea,
     proRecheckOwnership: proRecheckOwnership, proProductIdFromReceipt: proProductIdFromReceipt,

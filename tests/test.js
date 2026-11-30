@@ -461,7 +461,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 14. night mode toggle ---- */
   console.log("== 14. night mode ==");
   check("theme defaults to light", R.currentTheme() === "light" && !doc.documentElement.hasAttribute("data-theme"));
-  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 13);
+  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 14);
   check("each night button is on its own line above the title", Array.from(doc.querySelectorAll(".theme-btn")).every((b) => b.parentElement.firstElementChild === b));
   check("the night button is never parked over a title", !/\.theme-btn\{[^}]*position:\s*absolute/.test(css));
   check("night mode button starts as Night mode", doc.querySelector(".theme-btn").textContent.includes("Night mode"));
@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 115"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 116"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1907,7 +1907,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#home-guide-link").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("tapping How to use this app opens the guide screen", doc.querySelector("#screen-guide").classList.contains("active"));
-  check("the in-app guide carries all 21 steps", doc.querySelectorAll("#screen-guide .card").length === 21);
+  check("the in-app guide carries all 22 steps", doc.querySelectorAll("#screen-guide .card").length === 22);
   doc.querySelector("#guide-back-btn").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("the guide's Back button returns to Home", doc.querySelector("#screen-home").classList.contains("active"));
@@ -2941,7 +2941,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("switching back restores the Schedule Home", rig89.mode === "schedule" && doc.querySelector("#home-nextup-title").textContent === "Next up");
   R.showScreen("logbook"); await sleep(20);
   check("the Schedule Logbook sorts by date again", !!doc.querySelector('#logbook-pages [data-sort="due"]'));
-  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 21 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
+  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 22 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
 
   /* ---- 90. Tag stamped on the rig photo ---- */
   console.log("== 90. Tag stamped on the rig photo ==");
@@ -3048,13 +3048,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 115") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 116") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 115") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 116") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3103,12 +3103,53 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   // Nov 30: Rick — all these changes go on the sale pitch and instructions.
   // The pitch waits for build 59's review; the in-app guide goes now.
   const guideText = doc.querySelector("#screen-guide").textContent;
-  check("the guide carries 21 cards", doc.querySelectorAll("#screen-guide .card").length === 21);
+  check("the guide carries 22 cards", doc.querySelectorAll("#screen-guide .card").length === 22);
   check("the guide names the three new checklists", guideText.indexOf("Soft Freeze Prep") !== -1 && guideText.indexOf("Sanitize Water System") !== -1 && guideText.indexOf("Clean the Holding Tanks") !== -1);
   check("the guide teaches the sanitize dose source", guideText.indexOf("fresh-tank size") !== -1);
   check("the guide teaches See it done", guideText.indexOf("See it done") !== -1 && guideText.indexOf("YouTube and Rumble") !== -1);
   check("the guide teaches the maker-first rule", guideText.indexOf("maker's own channel") !== -1 && guideText.indexOf("manual wins") !== -1);
   check("the guide teaches the morning digest", guideText.indexOf("morning digest") !== -1 && guideText.indexOf("Reminders") !== -1);
+
+  /* ---- 97. Parts & warranties (Pro, v116) ---- */
+  console.log("== 97. parts & warranties ==");
+  // Nov 30: Rick — start on parts & warranty. The paywall has promised
+  // it since the first submission. Pro-gated, per rig, flags warranties
+  // running out the way the Vault flags lapsing papers.
+  R.grantPremium("rollonrv_premium_yearly"); await sleep(20);
+  R.showScreen("more"); await sleep(20);
+  check("More carries the Parts & warranties card", !!doc.querySelector("#pw-open-btn"));
+  doc.querySelector("#pw-open-btn").click(); await sleep(20);
+  check("the Parts & warranties screen opens for Pro", doc.querySelector("#screen-pw").classList.contains("active"));
+  check("the list starts empty", doc.querySelector("#pw-list").textContent.indexOf("Nothing tracked yet") !== -1);
+  async function addPw(name, cost, warranty) {
+    doc.querySelector("#pw-add-btn").click(); await sleep(20);
+    doc.querySelector("#pw-name").value = name;
+    doc.querySelector("#pw-cost").value = cost;
+    doc.querySelector("#pw-warranty").value = warranty;
+    doc.querySelector("#pw-save").click(); await sleep(20);
+  }
+  await addPw("Old pump", "20", isoPlus(-10));
+  await addPw("New seal", "33.99", isoPlus(10));
+  await addPw("Spare filter", "12", isoPlus(200));
+  await addPw("Mystery bolt", "", "");
+  const pwList = doc.querySelector("#pw-list").textContent;
+  check("an expired warranty is flagged", pwList.indexOf("Warranty ended") !== -1);
+  check("a soon warranty is flagged", pwList.indexOf("Warranty ends in 10 days") !== -1);
+  check("a covered warranty shows its date", pwList.indexOf("Warranty until") !== -1);
+  check("the cost shows on the row", pwList.indexOf("33.99") !== -1);
+  check("the expired part leads the list", doc.querySelector("[data-open-pw]").textContent.indexOf("Old pump") !== -1);
+  check("four parts are stored on the rig", R.boughtPartsFor(R.activeRig()).length === 4);
+  check("the status helper names the levels", R.pwStatus({ warrantyUntil: isoPlus(-1) }).level === "expired" && R.pwStatus({ warrantyUntil: isoPlus(5) }).level === "soon" && R.pwStatus({ warrantyUntil: isoPlus(90) }).level === "none" && R.pwStatus({}).level === "none");
+  // Edit the seal's cost, then take the bolt out.
+  doc.querySelector('[data-open-pw]').click(); await sleep(20);
+  doc.querySelector("#pw-delete").click(); await sleep(20);
+  check("deleting removes the expired part", R.boughtPartsFor(R.activeRig()).length === 3 && R.boughtPartsFor(R.activeRig()).every(function (p) { return p.name !== "Old pump"; }));
+  const sealRow = Array.from(doc.querySelectorAll("[data-open-pw]")).find(function (el) { return el.textContent.indexOf("New seal") !== -1; });
+  sealRow.click(); await sleep(20);
+  doc.querySelector("#pw-cost").value = "40";
+  doc.querySelector("#pw-save").click(); await sleep(20);
+  check("editing the cost sticks", R.boughtPartsFor(R.activeRig()).find(function (p) { return p.name === "New seal"; }).cost === 40);
+  check("the guide teaches parts & warranties", doc.querySelector("#screen-guide").textContent.indexOf("Parts & warranties") !== -1);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
