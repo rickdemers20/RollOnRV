@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "120";
+  var APP_VERSION = "121";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1871,6 +1871,7 @@
     if (name === "vault") renderVault();
     if (name === "pw") renderBoughtParts();
     if (name === "er") renderRegister();
+    if (name === "fixes") renderFixes();
     if (name === "fuel") renderFuel();
     if (name === "trips") renderTrips();
     if (name === "more") renderMore();
@@ -3550,6 +3551,114 @@
   function printOwnershipReport() {
     var rig = activeRig(); if (!rig) return;
     printSheet(ownershipReportPrintHTML(rig));
+  }
+
+  /* ---------------- Fixes (free core, v121) --------------------------------- */
+  /* What broke, and what fixed it — the unplanned repairs, kept apart
+     from the Logbook's scheduled jobs. One row per fix: what broke,
+     when it was fixed, what it cost, who fixed it (yourself, one of
+     your pros, or someone else), and what fixed it. Free core,
+     on-device only, ships empty for everyone. A fix keeps its
+     who-name even if the pro later leaves your pros, the way jobs do. */
+  function fixesFor(rig) {
+    if (!rig.fixes || !Array.isArray(rig.fixes)) rig.fixes = [];
+    return rig.fixes;
+  }
+  var fixesSearchQuery = "";
+  function fixesTotals(rig) {
+    var year = new Date().getFullYear();
+    var all = 0, ytd = 0;
+    fixesFor(rig).forEach(function (f) {
+      var c = Number(f.cost) || 0; all += c;
+      var d = f.date ? parseISO(f.date) : null;
+      if (d && d.getFullYear() === year) ytd += c;
+    });
+    return { all: all, year: ytd, count: fixesFor(rig).length };
+  }
+  function renderFixes() {
+    var rig = activeRig(); if (!rig) { showScreen("setup"); return; }
+    var indexed = fixesFor(rig).map(function (f, i) { return { f: f, i: i }; });
+    indexed.sort(function (a, b) {
+      var da = a.f.date || "", db = b.f.date || "";
+      if (da !== db) return da < db ? 1 : -1;
+      return b.i - a.i;
+    });
+    var list = indexed.map(function (r) { return r.f; });
+    var t = fixesTotals(rig);
+    var q = fixesSearchQuery.trim().toLowerCase();
+    var searchBox = $("#fx-search");
+    if (searchBox && searchBox.value !== fixesSearchQuery) searchBox.value = fixesSearchQuery;
+    var shown = q ? list.filter(function (f) {
+      return ((f.title || "") + " " + (f.note || "") + " " + (f.who || "")).toLowerCase().indexOf(q) !== -1;
+    }) : list;
+    $("#fx-summary").innerHTML = list.length ?
+      '<div class="big-number money">' + money(t.year) + '</div>' +
+      '<p class="muted" style="margin:.2rem 0 0">' + t.count + (t.count === 1 ? " fix" : " fixes") + ' · ' + money(t.all) + ' all time · spent this year</p>' :
+      '<p class="muted">Nothing fixed yet — when something breaks, write it down here: what broke, what fixed it, what it cost, and who did it. The repair history is what a buyer asks about first.</p>';
+    var host = $("#fx-list");
+    if (!list.length) { host.innerHTML = ""; return; }
+    if (!shown.length) { host.innerHTML = '<p class="muted">Nothing matching "' + esc(fixesSearchQuery.trim()) + '" — try fewer words.</p>'; return; }
+    host.innerHTML = shown.map(function (f) {
+      var sub = [];
+      if (f.date) sub.push(fmtDate(f.date));
+      if (f.who) sub.push(f.who);
+      return '<div class="row" data-open-fix="' + f.id + '" style="cursor:pointer">' +
+        '<div class="grow"><div class="title">' + esc(f.title) + (f.cost !== "" && f.cost != null ? ' · ' + esc(money(f.cost)) : "") + '</div>' +
+        '<div class="sub">' + esc(sub.join(" · ") || "No details yet") + (f.note ? " · " + esc(f.note) : "") + '</div></div></div>';
+    }).join("") + '<p class="small muted">Tap a fix to change it or take it out.</p>';
+    $all("[data-open-fix]", host).forEach(function (el) {
+      el.addEventListener("click", function () { openFixSheet(el.getAttribute("data-open-fix")); });
+    });
+  }
+  function openFixSheet(fixId) {
+    var rig = activeRig(); if (!rig) return;
+    var list = fixesFor(rig);
+    var fix = fixId ? list.find(function (x) { return x.id === fixId; }) : null;
+    var draft = fix ? JSON.parse(JSON.stringify(fix)) : { id: uid(), title: "", date: todayISO(), cost: "", who: "", proId: null, note: "" };
+    var pros = store.pros || [];
+    var whoVal = "myself";
+    if (draft.proId && pros.some(function (p) { return p.id === draft.proId; })) whoVal = draft.proId;
+    else if (draft.who && draft.who !== "Did it myself") whoVal = "__other";
+    var whoOpts = '<option value="myself"' + (whoVal === "myself" ? " selected" : "") + '>Did it myself</option>' +
+      pros.map(function (p) { return '<option value="' + esc(p.id) + '"' + (whoVal === p.id ? " selected" : "") + '>' + esc(p.name) + '</option>'; }).join("") +
+      '<option value="__other"' + (whoVal === "__other" ? " selected" : "") + '>Someone else</option>';
+    openSheet(
+      sheetHead(fix ? "One fix" : "Add a fix", "What broke, what fixed it, what it cost, and who did it.") +
+      '<div class="field"><label for="fx-title">What broke?</label><input id="fx-title" value="' + esc(draft.title) + '" placeholder="e.g. Toilet seal" /></div>' +
+      '<div class="field"><label for="fx-date">When was it fixed?</label><input id="fx-date" type="date" value="' + esc(draft.date || "") + '" /></div>' +
+      '<div class="field"><label for="fx-cost">What it cost</label><input id="fx-cost" inputmode="decimal" value="' + esc(draft.cost === "" || draft.cost == null ? "" : String(draft.cost)) + '" placeholder="e.g. 33.99" /></div>' +
+      '<div class="field"><label for="fx-who">Who fixed it?</label><select id="fx-who">' + whoOpts + '</select></div>' +
+      '<div class="field" id="fx-who-other-wrap"' + (whoVal === "__other" ? "" : " hidden") + '><label for="fx-who-other">Their name</label><input id="fx-who-other" value="' + esc(whoVal === "__other" ? draft.who : "") + '" placeholder="e.g. The mobile tech at the park" /></div>' +
+      '<div class="field"><label for="fx-note">What fixed it</label><textarea id="fx-note" placeholder="e.g. New flush ball seal, silicone grease on the seal.">' + esc(draft.note || "") + '</textarea></div>' +
+      '<div class="btnrow"><button class="btn block" id="fx-save" type="button">Save this fix</button></div>' +
+      (fix ? '<div class="btnrow"><button class="btn ghost block" id="fx-delete" type="button">Take it out</button></div>' : '')
+    );
+    wireClose(sheetHost);
+    $("#fx-who").addEventListener("change", function () {
+      $("#fx-who-other-wrap").hidden = $("#fx-who").value !== "__other";
+    });
+    $("#fx-save").addEventListener("click", function () {
+      var title = $("#fx-title").value.trim();
+      if (!title) { toast("Say what broke first."); return; }
+      var whoSel = $("#fx-who").value;
+      var who = "Did it myself", proId = null;
+      if (whoSel === "__other") { who = $("#fx-who-other").value.trim() || "Someone else"; }
+      else if (whoSel !== "myself") { var p = pros.find(function (x) { return x.id === whoSel; }); if (p) { who = p.name; proId = p.id; } }
+      var costRaw = $("#fx-cost").value.trim();
+      var costNum = costRaw === "" ? "" : Number(costRaw);
+      draft.title = title; draft.date = $("#fx-date").value;
+      draft.cost = (costNum === "" || isNaN(costNum)) ? "" : costNum;
+      draft.who = who; draft.proId = proId; draft.note = $("#fx-note").value.trim();
+      if (!fix) list.push(draft);
+      else { var i = list.findIndex(function (x) { return x.id === fix.id; }); if (i >= 0) list[i] = draft; }
+      save(); closeSheet(); renderFixes(); toast("Saved — it's in Fixes.");
+    });
+    if (fix) $("#fx-delete").addEventListener("click", function () {
+      if (!confirm("Take " + fix.title + " out of Fixes?")) return;
+      rig.fixes = list.filter(function (x) { return x.id !== fix.id; });
+      save(); closeSheet(); renderFixes();
+    });
+    $("#fx-title").focus();
   }
 
   /* ---------------- Fuel ---------------------------------------------------- */
@@ -5609,6 +5718,12 @@
     $("#vault-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
     $("#pw-back-btn").addEventListener("click", function () { showScreen("more"); });
     $("#pw-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
+    /* Fixes is free core: the repair history belongs to every owner. */
+    $("#fx-open-btn").addEventListener("click", function () { showScreen("fixes"); });
+    $("#fx-search").addEventListener("input", function (e) { fixesSearchQuery = e.target.value.trim(); renderFixes(); });
+    $("#fx-add-btn").addEventListener("click", function () { openFixSheet(null); });
+    $("#fx-back-btn").addEventListener("click", function () { showScreen("more"); });
+    $("#fx-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
     /* The equipment register is free core: every owner needs the
        numbers, and it feeds the rig packs. */
     $("#er-open-btn").addEventListener("click", function () { showScreen("er"); });
@@ -5781,6 +5896,7 @@
     proPaywallHTML: proPaywallHTML, openProPaywall: openProPaywall,
     boughtPartsFor: boughtPartsFor, pwStatus: pwStatus, renderBoughtParts: renderBoughtParts, openBoughtPartSheet: openBoughtPartSheet,
     registerFor: registerFor, renderRegister: renderRegister, openRegisterSheet: openRegisterSheet, importRegisterCSV: importRegisterCSV,
+    fixesFor: fixesFor, fixesTotals: fixesTotals, renderFixes: renderFixes, openFixSheet: openFixSheet,
     openPhotoLarge: openPhotoLarge,
     bugReportMailto: bugReportMailto, openBugReport: openBugReport,
     ideaMailto: ideaMailto, openIdea: openIdea,

@@ -281,6 +281,25 @@
     </div>
   </section>
 
+  <!-- Fixes -->
+  <section class="screen" id="screen-fixes">
+    <div class="screen-head">
+      <button class="btn small ghost theme-btn" type="button">🌙 Night mode</button>
+      <h1>Fixes <span class="hand">— what broke, and what fixed it</span></h1>
+      <p>Not the scheduled jobs — the things that broke. What it was, what fixed it, what it cost, and who did it.</p>
+    </div>
+    <div class="card"><div id="fx-summary"></div></div>
+    <div class="searchbar"><input type="search" id="fx-search" placeholder="🔍 Search fixes…" autocomplete="off" /></div>
+    <div class="btnrow" style="padding:.4rem .2rem">
+      <button class="btn" id="fx-add-btn">＋ Add a fix</button>
+      <button class="btn small ghost" id="fx-back-btn">‹ More</button>
+    </div>
+    <div id="fx-list"></div>
+    <div class="btnrow" style="padding:.6rem .2rem">
+      <button class="btn ghost block" id="fx-back-btn-bottom" type="button">‹ Back to More</button>
+    </div>
+  </section>
+
   <!-- Fuel -->
   <section class="screen" id="screen-fuel">
     <div class="screen-head">
@@ -368,6 +387,13 @@
       <p class="muted small">Every thing on your rig — what it is, its model number, its serial number. The numbers a parts counter, a tech, or the maker asks for, kept in one place.</p>
       <div class="btnrow">
         <button class="btn small secondary" id="er-open-btn">Equipment register</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Fixes</h2>
+      <p class="muted small">What broke, and what fixed it — the unplanned repairs, apart from the scheduled jobs in the Logbook. What it cost, and who did it.</p>
+      <div class="btnrow">
+        <button class="btn small secondary" id="fx-open-btn">Fixes</button>
       </div>
     </div>
     <div class="card">
@@ -524,6 +550,10 @@
     <div class="card">
       <h2><span class="hand">23.</span> Equipment register — every model and serial number, in one place</h2>
       <p><b>Equipment register</b> (More → Equipment register) keeps one row per thing on your rig — what it is, its model number, its serial number, when its warranty runs out, and the manual itself, as a photo or the PDF. The numbers a parts counter, a tech, or the maker asks for, and the book they came from, on your phone when you need them. Add rows one at a time, or bring a list in from a spreadsheet with columns Component, Model, Serial, Warranty, Note, and Check — a row marked Check shows a Double-check flag until you confirm its numbers against the paper. When your rig is first set up, the questions offer the register once: add the numbers then, or later, whenever you have them.</p>
+    </div>
+    <div class="card">
+      <h2><span class="hand">24.</span> Fixes — what broke, and what fixed it</h2>
+      <p><b>Fixes</b> (More → Fixes) is the repair history: the things that broke outside the scheduled jobs — what broke, when it was fixed, what it cost, who fixed it, and what fixed it. Pick yourself, one of your pros, or someone else, and search the list when you need to remember how a repair went. The year's total sits at the top. When you sell the rig, this is the page a buyer asks about first.</p>
     </div>
   </section>
 

@@ -461,7 +461,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 14. night mode toggle ---- */
   console.log("== 14. night mode ==");
   check("theme defaults to light", R.currentTheme() === "light" && !doc.documentElement.hasAttribute("data-theme"));
-  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 15);
+  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 16);
   check("each night button is on its own line above the title", Array.from(doc.querySelectorAll(".theme-btn")).every((b) => b.parentElement.firstElementChild === b));
   check("the night button is never parked over a title", !/\.theme-btn\{[^}]*position:\s*absolute/.test(css));
   check("night mode button starts as Night mode", doc.querySelector(".theme-btn").textContent.includes("Night mode"));
@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 120"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 121"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1190,6 +1190,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the trip row shows miles and money", doc.querySelector("#trips-list").textContent.includes("300 miles") && doc.querySelector("#trips-list").textContent.includes("$241.00"));
   R.showScreen("home"); await sleep(20);
   check("the Home trips card shows the latest trip", doc.querySelector("#home-trips").textContent.includes("Test Smokies run") && doc.querySelector("#home-trips").textContent.includes("$241.00"));
+
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   console.log("== 29. download keeps the app open ==");
@@ -1907,7 +1908,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#home-guide-link").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("tapping How to use this app opens the guide screen", doc.querySelector("#screen-guide").classList.contains("active"));
-  check("the in-app guide carries all 23 steps", doc.querySelectorAll("#screen-guide .card").length === 23);
+  check("the in-app guide carries all 24 steps", doc.querySelectorAll("#screen-guide .card").length === 24);
   doc.querySelector("#guide-back-btn").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("the guide's Back button returns to Home", doc.querySelector("#screen-home").classList.contains("active"));
@@ -2943,7 +2944,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("switching back restores the Schedule Home", rig89.mode === "schedule" && doc.querySelector("#home-nextup-title").textContent === "Next up");
   R.showScreen("logbook"); await sleep(20);
   check("the Schedule Logbook sorts by date again", !!doc.querySelector('#logbook-pages [data-sort="due"]'));
-  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 23 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
+  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 24 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
 
   /* ---- 90. Tag stamped on the rig photo ---- */
   console.log("== 90. Tag stamped on the rig photo ==");
@@ -3050,13 +3051,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 120") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 121") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 120") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 121") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3105,7 +3106,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   // Nov 30: Rick — all these changes go on the sale pitch and instructions.
   // The pitch waits for build 59's review; the in-app guide goes now.
   const guideText = doc.querySelector("#screen-guide").textContent;
-  check("the guide carries 23 cards", doc.querySelectorAll("#screen-guide .card").length === 23);
+  check("the guide carries 24 cards", doc.querySelectorAll("#screen-guide .card").length === 24);
   check("the guide names the three new checklists", guideText.indexOf("Soft Freeze Prep") !== -1 && guideText.indexOf("Sanitize Water System") !== -1 && guideText.indexOf("Clean the Holding Tanks") !== -1);
   check("the guide teaches the sanitize dose source", guideText.indexOf("fresh-tank size") !== -1);
   check("the guide teaches See it done", guideText.indexOf("See it done") !== -1 && guideText.indexOf("YouTube and Rumble") !== -1);
@@ -3283,6 +3284,59 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the lock rule hides the page overflow", /sheet-open\s*\{[^}]*overflow:\s*hidden/.test(css));
   doc.querySelector("#sheet-host [data-close]").click(); await sleep(20);
   check("closing the sheet unlocks the page", !doc.body.classList.contains("sheet-open") && !doc.documentElement.classList.contains("sheet-open"));
+
+  /* ---- 102. Fixes (v121) ---- */
+  console.log("== 102. fixes ==");
+  // Nov 30 (Rick): a separate Fixes section — what broke outside the
+  // scheduled jobs, what fixed it, what it cost, who did it. Free
+  // core, searchable, ships empty.
+  R.showScreen("more"); await sleep(20);
+  check("More offers Fixes", !!doc.querySelector("#fx-open-btn"));
+  doc.querySelector("#fx-open-btn").click(); await sleep(20);
+  check("Fixes opens", doc.querySelector("#screen-fixes").classList.contains("active"));
+  check("an empty Fixes says so plainly", doc.querySelector("#fx-summary").textContent.indexOf("Nothing fixed yet") !== -1);
+  check("Fixes ships empty", Array.isArray(R.fixesFor(R.activeRig())) && R.fixesFor(R.activeRig()).length === 0);
+  // Add a fix through the sheet, did it myself.
+  doc.querySelector("#fx-add-btn").click(); await sleep(20);
+  setVal("#fx-title", "Toilet seal");
+  setVal("#fx-date", new Date().getFullYear() + "-06-15");
+  setVal("#fx-cost", "33.99");
+  setVal("#fx-note", "New flush ball seal");
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  var fx102 = R.fixesFor(R.activeRig());
+  check("adding a fix saves it", fx102.some(function (f) { return f.title === "Toilet seal" && f.cost === 33.99; }));
+  check("doing it yourself is the default who", fx102.some(function (f) { return f.title === "Toilet seal" && f.who === "Did it myself"; }));
+  check("the row shows the cost", doc.querySelector("#fx-list").textContent.indexOf("$33.99") !== -1);
+  check("the year total counts the fix", doc.querySelector("#fx-summary").textContent.indexOf("$33.99") !== -1);
+  // Someone else path.
+  R.openFixSheet(null); await sleep(20);
+  setVal("#fx-title", "Faucet leak");
+  var whoSel102 = doc.querySelector("#fx-who");
+  whoSel102.value = "__other";
+  whoSel102.dispatchEvent(new window.Event("change", { bubbles: true })); await sleep(20);
+  setVal("#fx-who-other", "Mobile tech");
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  check("someone else saves their name", R.fixesFor(R.activeRig()).some(function (f) { return f.title === "Faucet leak" && f.who === "Mobile tech"; }));
+  // Search narrows the list.
+  var sBox102 = doc.querySelector("#fx-search");
+  sBox102.value = "toilet"; sBox102.dispatchEvent(new window.Event("input", { bubbles: true })); await sleep(20);
+  check("search shows only the matching fix", doc.querySelector("#fx-list").textContent.indexOf("Toilet seal") !== -1 && doc.querySelector("#fx-list").textContent.indexOf("Faucet leak") === -1);
+  sBox102.value = ""; sBox102.dispatchEvent(new window.Event("input", { bubbles: true })); await sleep(20);
+  check("clearing search shows every fix", doc.querySelector("#fx-list").textContent.indexOf("Faucet leak") !== -1);
+  // Edit sticks, delete removes.
+  var fx1 = R.fixesFor(R.activeRig()).find(function (f) { return f.title === "Toilet seal"; });
+  R.openFixSheet(fx1.id); await sleep(20);
+  setVal("#fx-note", "Seal kit 385311641");
+  doc.querySelector("#fx-save").click(); await sleep(20);
+  check("editing the note sticks", R.fixesFor(R.activeRig()).find(function (f) { return f.title === "Toilet seal"; }).note === "Seal kit 385311641");
+  R.openFixSheet(fx1.id); await sleep(20);
+  doc.querySelector("#fx-delete").click(); await sleep(20);
+  check("taking a fix out removes it", !R.fixesFor(R.activeRig()).some(function (f) { return f.title === "Toilet seal"; }));
+  check("the guide teaches Fixes", doc.querySelector("#screen-guide").textContent.indexOf("Fixes") !== -1);
+  var fx2 = R.fixesFor(R.activeRig()).find(function (f) { return f.title === "Faucet leak"; });
+  R.openFixSheet(fx2.id); await sleep(20);
+  doc.querySelector("#fx-delete").click(); await sleep(20);
+  check("the list is empty again after both fixes are taken out", R.fixesFor(R.activeRig()).length === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
