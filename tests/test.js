@@ -461,7 +461,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 14. night mode toggle ---- */
   console.log("== 14. night mode ==");
   check("theme defaults to light", R.currentTheme() === "light" && !doc.documentElement.hasAttribute("data-theme"));
-  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 14);
+  check("a night button sits at the top of every screen", doc.querySelectorAll(".theme-btn").length === 15);
   check("each night button is on its own line above the title", Array.from(doc.querySelectorAll(".theme-btn")).every((b) => b.parentElement.firstElementChild === b));
   check("the night button is never parked over a title", !/\.theme-btn\{[^}]*position:\s*absolute/.test(css));
   check("night mode button starts as Night mode", doc.querySelector(".theme-btn").textContent.includes("Night mode"));
@@ -805,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 118"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 119"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -1907,7 +1907,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   doc.querySelector("#home-guide-link").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("tapping How to use this app opens the guide screen", doc.querySelector("#screen-guide").classList.contains("active"));
-  check("the in-app guide carries all 22 steps", doc.querySelectorAll("#screen-guide .card").length === 22);
+  check("the in-app guide carries all 23 steps", doc.querySelectorAll("#screen-guide .card").length === 23);
   doc.querySelector("#guide-back-btn").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(20);
   check("the guide's Back button returns to Home", doc.querySelector("#screen-home").classList.contains("active"));
@@ -2035,6 +2035,8 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("loading a plan asks what the rig has", doc.querySelector("#sheet-host").textContent.includes("What does your rig have?"));
   click(doc.querySelector('[data-eq="centralvac"][data-val="no"]')); await sleep(20);
   click(doc.querySelector("#eq-save")); await sleep(20);
+  check("after the questions comes the register offer, once", !!doc.querySelector("#reg-offer-now") && !!doc.querySelector("#reg-offer-later"));
+  click(doc.querySelector("#reg-offer-later")); await sleep(20);
   check("after the questions come the plan choices", doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
   click(doc.querySelector('[data-sched="fresh"]')); await sleep(20);
   click(doc.querySelector("#plan-opts-next")); await sleep(20);
@@ -2941,7 +2943,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("switching back restores the Schedule Home", rig89.mode === "schedule" && doc.querySelector("#home-nextup-title").textContent === "Next up");
   R.showScreen("logbook"); await sleep(20);
   check("the Schedule Logbook sorts by date again", !!doc.querySelector('#logbook-pages [data-sort="due"]'));
-  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 22 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
+  check("the guide teaches both modes", doc.querySelectorAll("#screen-guide .card").length === 23 && doc.body.textContent.indexOf("Schedule or Focus") !== -1);
 
   /* ---- 90. Tag stamped on the rig photo ---- */
   console.log("== 90. Tag stamped on the rig photo ==");
@@ -3048,13 +3050,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 118") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 119") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 118") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 119") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   /* ---- 95. Per-job videos: YouTube + Rumble search and save (v114) ---- */
@@ -3103,7 +3105,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   // Nov 30: Rick — all these changes go on the sale pitch and instructions.
   // The pitch waits for build 59's review; the in-app guide goes now.
   const guideText = doc.querySelector("#screen-guide").textContent;
-  check("the guide carries 22 cards", doc.querySelectorAll("#screen-guide .card").length === 22);
+  check("the guide carries 23 cards", doc.querySelectorAll("#screen-guide .card").length === 23);
   check("the guide names the three new checklists", guideText.indexOf("Soft Freeze Prep") !== -1 && guideText.indexOf("Sanitize Water System") !== -1 && guideText.indexOf("Clean the Holding Tanks") !== -1);
   check("the guide teaches the sanitize dose source", guideText.indexOf("fresh-tank size") !== -1);
   check("the guide teaches See it done", guideText.indexOf("See it done") !== -1 && guideText.indexOf("YouTube and Rumble") !== -1);
@@ -3172,6 +3174,102 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   check("the large view carries the photo", bigLinks.some(function (a) { return decodeURIComponent(a.getAttribute("href") || "").indexOf("<img") !== -1; }));
   check("the large view teaches pinch and Share", bigLinks.some(function (a) { return decodeURIComponent(a.getAttribute("href") || "").indexOf("Pinch to zoom") !== -1; }));
   check("the guide teaches the large view", doc.querySelector("#screen-guide").textContent.indexOf("View, print, or save the photo") !== -1);
+
+  /* ---- 99. Equipment register (v119) ---- */
+  console.log("== 99. equipment register ==");
+  // Nov 30: Rick asked where generator information goes — there was no
+  // field for model/serial anywhere. The register is the home for it:
+  // free core, per rig, on-device, ships empty.
+  R.showScreen("more"); await sleep(20);
+  check("More offers the Equipment register", !!doc.querySelector("#er-open-btn"));
+  doc.querySelector("#er-open-btn").click(); await sleep(20);
+  check("the register opens", doc.querySelector("#screen-er").classList.contains("active"));
+  check("an empty register says so plainly", doc.querySelector("#er-list").textContent.indexOf("Nothing written down yet") !== -1);
+  var reg99 = R.registerFor(R.activeRig());
+  check("the register ships empty and is not the setup answers object", Array.isArray(reg99) && reg99.length === 0 && typeof R.activeRig().equipment === "object" && !Array.isArray(R.activeRig().equipment));
+  // Add a row through the sheet.
+  doc.querySelector("#er-add-btn").click(); await sleep(20);
+  setVal("#er-name", "Generator");
+  setVal("#er-model", "GEN-5000X");
+  setVal("#er-serial", "SN000111222");
+  setVal("#er-warranty", "2030-06-01");
+  doc.querySelector("#er-save").click(); await sleep(20);
+  check("adding a row saves it in the register", R.registerFor(R.activeRig()).some(function (r) { return r.name === "Generator" && r.model === "GEN-5000X"; }));
+  check("the warranty date saves with the row", R.registerFor(R.activeRig()).some(function (r) { return r.name === "Generator" && r.warrantyUntil === "2030-06-01"; }));
+  check("the row shows model and serial", doc.querySelector("#er-list").textContent.indexOf("GEN-5000X") !== -1);
+  check("the row shows the warranty date", doc.querySelector("#er-list").textContent.indexOf("Warranty until") !== -1);
+  var gen99 = R.registerFor(R.activeRig()).find(function (r) { return r.name === "Generator"; });
+  gen99.manual = { photo: FAKE_PHOTO, file: null };
+  R.save(); R.renderRegister(); await sleep(20);
+  check("a row with a manual shows a Manual button", !!doc.querySelector('[data-er-manual="' + gen99.id + '"]'));
+  doc.querySelector('[data-er-manual="' + gen99.id + '"]').click(); await sleep(20);
+  var manLinks = Array.from(doc.querySelectorAll('a[target="_blank"]'));
+  check("the manual opens on the print page, carrying the photo", manLinks.some(function (a) { return (a.getAttribute("href") || "").indexOf("rollonrv-preview/print.html#") !== -1 && decodeURIComponent(a.getAttribute("href") || "").indexOf("<img") !== -1; }));
+  R.openRegisterSheet(gen99.id); await sleep(20);
+  check("the sheet shows the manual with a view button", !!doc.querySelector("#er-manual-view"));
+  R.openRegisterSheet(null); await sleep(20);
+  check("a row with no manual offers adding one", !!doc.querySelector("#er-manual-photo") && !!doc.querySelector("#er-manual-import"));
+  // CSV import: a clear row, a double-check row, and a duplicate skip.
+  var csv99 = "Component,Model,Serial,Note,Check\nRefrigerator,WRT112CZJZ00,VSX3360041,,yes\nGenerator,GEN-5000X,SN000111222,,";
+  var res99 = R.importRegisterCSV(csv99, R.activeRig());
+  check("import writes new rows and skips the duplicate", res99.imported === 1 && res99.skipped === 1 && res99.errors.length === 0);
+  var fridge99 = R.registerFor(R.activeRig()).find(function (r) { return r.name === "Refrigerator"; });
+  check("a Check=yes row is flagged double-check", !!fridge99 && fridge99.needsCheck === true);
+  R.renderRegister(); await sleep(20);
+  check("the double-check flag shows in the list", doc.querySelector("#er-list").textContent.indexOf("Double-check") !== -1);
+  // Edit sticks, delete removes.
+  var gen99 = R.registerFor(R.activeRig()).find(function (r) { return r.name === "Generator"; });
+  R.openRegisterSheet(gen99.id); await sleep(20);
+  setVal("#er-note", "Spec M");
+  doc.querySelector("#er-save").click(); await sleep(20);
+  check("editing the note sticks", R.registerFor(R.activeRig()).find(function (r) { return r.name === "Generator"; }).note === "Spec M");
+  R.openRegisterSheet(gen99.id); await sleep(20);
+  doc.querySelector("#er-delete").click(); await sleep(20);
+  check("taking a row out removes it", !R.registerFor(R.activeRig()).some(function (r) { return r.name === "Generator"; }));
+  check("the guide teaches the register", doc.querySelector("#screen-guide").textContent.indexOf("Equipment register") !== -1);
+
+  /* ---- 100. Register offer in the questioning stage (v119) ---- */
+  console.log("== 100. register offer ==");
+  // Nov 30 (Rick): the register is offered during the questioning
+  // stage, once per rig — add the numbers then, or later. Closing
+  // without choosing counts as Later; the chain always continues.
+  var rig100 = R.activeRig();
+  function planFlow100() {
+    R.openPlanChoiceSheet(rig100); return sleep(20);
+  }
+  rig100.registerOffered = false; R.save();
+  await planFlow100();
+  click(doc.querySelector('[data-plan="1"]')); await sleep(20);
+  click(doc.querySelector("#eq-save")); await sleep(20);
+  check("the questions offer the register", !!doc.querySelector("#reg-offer-now") && !!doc.querySelector("#reg-offer-later"));
+  click(doc.querySelector("#reg-offer-later")); await sleep(20);
+  check("Later carries the chain onward", doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
+  check("the offer flag is set after Later", rig100.registerOffered === true);
+  await planFlow100();
+  click(doc.querySelector('[data-plan="1"]')); await sleep(20);
+  click(doc.querySelector("#eq-save")); await sleep(20);
+  check("the offer does not repeat", !doc.querySelector("#reg-offer-now") && doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
+  // Add-now path: the row saves, then the chain continues.
+  rig100.registerOffered = false; R.save();
+  await planFlow100();
+  click(doc.querySelector('[data-plan="1"]')); await sleep(20);
+  click(doc.querySelector("#eq-save")); await sleep(20);
+  click(doc.querySelector("#reg-offer-now")); await sleep(20);
+  check("Add now opens the register sheet", !!doc.querySelector("#er-save"));
+  setVal("#er-name", "OfferTest"); setVal("#er-model", "OT-1");
+  doc.querySelector("#er-save").click(); await sleep(20);
+  check("saving the row carries the chain onward", doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
+  check("the row landed in the register", R.registerFor(rig100).some(function (r) { return r.name === "OfferTest"; }));
+  var ot100 = R.registerFor(rig100).find(function (r) { return r.name === "OfferTest"; });
+  R.openRegisterSheet(ot100.id); await sleep(20);
+  doc.querySelector("#er-delete").click(); await sleep(20);
+  // Closing the offer without choosing is Later too.
+  rig100.registerOffered = false; R.save();
+  await planFlow100();
+  click(doc.querySelector('[data-plan="1"]')); await sleep(20);
+  click(doc.querySelector("#eq-save")); await sleep(20);
+  doc.querySelector("#sheet-host [data-close]").click(); await sleep(20);
+  check("closing the offer carries the chain onward", doc.querySelector("#sheet-host").textContent.includes("How should the plan land?"));
 
   console.log("\n" + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

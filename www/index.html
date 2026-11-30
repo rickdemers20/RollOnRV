@@ -245,6 +245,25 @@
     </div>
   </section>
 
+  <!-- Equipment register (free core, v119) -->
+  <section class="screen" id="screen-er">
+    <div class="screen-head">
+      <button class="btn small ghost theme-btn" type="button">🌙 Night mode</button>
+      <h1>Equipment register <span class="hand">— every model and serial number, in one place</span></h1>
+      <p>What your rig is made of: each thing on it, its model number, and its serial number — the numbers a parts counter, a tech, or the maker asks for.</p>
+    </div>
+    <div class="btnrow" style="padding:.4rem .2rem">
+      <button class="btn" id="er-add-btn">＋ Add to the register</button>
+      <button class="btn small secondary" id="er-import-btn">⇪ Bring a list in</button>
+      <button class="btn small ghost" id="er-back-btn">‹ More</button>
+    </div>
+    <p class="small muted" id="er-status"></p>
+    <div id="er-list"></div>
+    <div class="btnrow" style="padding:.6rem .2rem">
+      <button class="btn ghost block" id="er-back-btn-bottom" type="button">‹ Back to More</button>
+    </div>
+  </section>
+
   <!-- Parts & warranties (Pro, v116) -->
   <section class="screen" id="screen-pw">
     <div class="screen-head">
@@ -342,6 +361,13 @@
       <p class="muted small">Every part already on your rig — what it cost, and when its warranty runs out, with a heads-up before it lapses. Pro only.</p>
       <div class="btnrow">
         <button class="btn small secondary" id="pw-open-btn">Parts &amp; warranties</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Equipment register</h2>
+      <p class="muted small">Every thing on your rig — what it is, its model number, its serial number. The numbers a parts counter, a tech, or the maker asks for, kept in one place.</p>
+      <div class="btnrow">
+        <button class="btn small secondary" id="er-open-btn">Equipment register</button>
       </div>
     </div>
     <div class="card">
@@ -495,6 +521,10 @@
       <h2><span class="hand">22.</span> Parts &amp; warranties — what it cost, and until when it's covered</h2>
       <p>Pro only: <b>Parts &amp; warranties</b> (More → Parts &amp; warranties) keeps every part already on your rig — name, part number, what it cost, when you bought it, and when its warranty runs out. The list flags anything running out soon, so a claim never slips past its date. This is the parts already on the rig; <b>Parts to get</b> is the shopping list for what you still need to buy.</p>
     </div>
+    <div class="card">
+      <h2><span class="hand">23.</span> Equipment register — every model and serial number, in one place</h2>
+      <p><b>Equipment register</b> (More → Equipment register) keeps one row per thing on your rig — what it is, its model number, its serial number, when its warranty runs out, and the manual itself, as a photo or the PDF. The numbers a parts counter, a tech, or the maker asks for, and the book they came from, on your phone when you need them. Add rows one at a time, or bring a list in from a spreadsheet with columns Component, Model, Serial, Warranty, Note, and Check — a row marked Check shows a Double-check flag until you confirm its numbers against the paper. When your rig is first set up, the questions offer the register once: add the numbers then, or later, whenever you have them.</p>
+    </div>
   </section>
 
   <nav id="tabbar" aria-label="Sections">
@@ -512,6 +542,7 @@
 <div id="sheet-host" hidden></div>
 <input type="file" id="photo-input" accept="image/*" multiple hidden />
 <input type="file" id="vault-import-input" accept="image/*,application/pdf" hidden />
+<input type="file" id="er-import-input" accept=".csv,text/csv" hidden />
 <!-- print sheet: filled in when the user prints a list; the print
      stylesheet hides the app itself, so only this page comes out -->
 <div id="print-sheet" aria-hidden="true"></div>

@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "118";
+  var APP_VERSION = "119";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1775,8 +1775,41 @@
     var draft = JSON.parse(JSON.stringify(rig.equipment || {}));
     function done() {
       closeSheet();
-      if (typeof next === "function") next();
+      /* The questioning stage is where the register gets offered, once
+         per rig: the numbers are fresh in mind, and "later" is a real
+         choice — the register stays in More either way. Only in a
+         chained flow (a plan being built, where next is set): the
+         standalone sessions (Fit the jobs, What my rig has) must not
+         interrupt — the user came to answer questions, not to be
+         sold a detour. */
+      if (typeof next === "function" && !rig.registerOffered) offerRegisterSheet(next);
+      else if (typeof next === "function") next();
       else openStarterTasksSheet();
+    }
+    function offerRegisterSheet(resume) {
+      /* Offered once: the flag is set when the sheet shows, so closing
+         it without choosing counts as Later — never nag. */
+      rig.registerOffered = true; save();
+      openSheet(
+        sheetHead("Model & serial numbers?", "If you have a build sheet or the maker's plates handy, add the numbers now — the register keeps them where you can reach them when ordering parts. No sheet? No problem: add them as you go, any time, from More → Equipment register.") +
+        '<div class="btnrow"><button class="btn block" id="reg-offer-now" type="button">Add them now</button></div>' +
+        '<div class="btnrow"><button class="btn secondary block" id="reg-offer-later" type="button">Later — I\'ll add them as I go</button></div>'
+      );
+      wireClose(sheetHost);
+      var resumed = false;
+      function go() { if (resumed) return; resumed = true; resume(); }
+      $("#reg-offer-now").addEventListener("click", function () {
+        closeSheet();
+        openRegisterSheet(null, go);
+      });
+      $("#reg-offer-later").addEventListener("click", function () { closeSheet(); go(); });
+      /* Close/X/backdrop without choosing is Later too: the chain must
+         still continue. These fire after closeSheet's own listeners
+         (target phase first, then this bubble listener on the host). */
+      sheetHost.addEventListener("click", function (e) {
+        if (resumed) return;
+        if (e.target.classList && (e.target.classList.contains("sheet-backdrop") || e.target.hasAttribute("data-close"))) go();
+      });
     }
     function draw() {
       // Gas or diesel only makes sense on a motorhome — a trailer has no engine.
@@ -1837,6 +1870,7 @@
     if (name === "storage") renderStorage();
     if (name === "vault") renderVault();
     if (name === "pw") renderBoughtParts();
+    if (name === "er") renderRegister();
     if (name === "fuel") renderFuel();
     if (name === "trips") renderTrips();
     if (name === "more") renderMore();
@@ -2960,6 +2994,13 @@
        renders the PDF inline. */
     openPrintPage(vaultFileViewerHTML(file));
   }
+  /* A register row's manual — a photo or a file, same attachment shape
+     as a Vault document — opens on the same proven path. */
+  function openRegisterManual(att, name) {
+    if (!att) return;
+    if (att.photo) openPhotoLarge(att.photo, name);
+    else if (att.file) openVaultFile(att.file);
+  }
   function openPhotoLarge(photo, name) {
     /* Nov 30: Rick couldn't read a Vault photo's thumbnail — the serial
        numbers on his model-numbers sheet are small. The photo travels
@@ -3223,6 +3264,189 @@
       save(); closeSheet(); renderBoughtParts();
     });
     $("#pw-name").focus();
+  }
+
+  /* ---------------- Equipment register (free core, v119) ----------------- */
+  /* One row per thing already on the rig: what it is, its model number,
+     its serial number, a note. This is the home for the numbers a parts
+     counter, a tech, or Newmar asks for — the generator's model and
+     spec, the A/Cs, the fridge. It is NOT rig.equipment: that object
+     holds the setup poll's answers (roof type, batteries, fuel) and
+     drives which jobs show; the register is a separate per-rig list.
+     Free core, on-device only, ships empty for everyone. A row flagged
+     "double-check" is one whose numbers have not been confirmed against
+     the paper yet — the import marks those, and the sheet can too. */
+  function registerFor(rig) {
+    if (!rig.equipmentRegister || !Array.isArray(rig.equipmentRegister)) rig.equipmentRegister = [];
+    return rig.equipmentRegister;
+  }
+  function renderRegister() {
+    var rig = activeRig(); if (!rig) { showScreen("setup"); return; }
+    var rows = registerFor(rig).slice();
+    rows.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    var host = $("#er-list");
+    if (!rows.length) {
+      host.innerHTML = '<p class="muted">Nothing written down yet. Add each thing on your rig — what it is, its model number, its serial number, when its warranty runs out, and its manual. Or bring a list in from a spreadsheet: columns Component, Model, Serial, Warranty, Note, and Check (yes means double-check it against the paper).</p>';
+      return;
+    }
+    function row(r) {
+      var sub = [];
+      if (r.model) sub.push("Model " + r.model);
+      if (r.serial) sub.push("Serial " + r.serial);
+      if (r.warrantyUntil) sub.push("Warranty until " + fmtDate(r.warrantyUntil));
+      var ws = r.warrantyUntil ? pwStatus(r) : { level: "none" };
+      var pill = r.needsCheck ? '<span class="pill amber">Double-check</span>' : "";
+      if (ws.level === "expired") pill += '<span class="pill red">' + esc(ws.text) + '</span>';
+      else if (ws.level === "soon") pill += '<span class="pill amber">' + esc(ws.text) + '</span>';
+      var manualBtn = r.manual ? '<button class="btn small ghost" type="button" data-er-manual="' + r.id + '">📄 Manual</button>' : "";
+      return '<div class="row" data-open-er="' + r.id + '" style="cursor:pointer">' +
+        '<div class="grow"><div class="title">' + esc(r.name) + '</div>' +
+        '<div class="sub">' + esc(sub.join(" · ") || "No numbers yet") + (r.note ? " · " + esc(r.note) : "") + '</div></div>' + pill + manualBtn + '</div>';
+    }
+    host.innerHTML = rows.map(row).join("") + '<p class="small muted">Tap a row to change it or take it out.</p>';
+    $all("[data-open-er]", host).forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("[data-er-manual]")) {
+          var r2 = registerFor(rig).filter(function (x) { return x.id === el.getAttribute("data-open-er"); })[0];
+          if (r2) openRegisterManual(r2.manual, r2.name);
+          return;
+        }
+        openRegisterSheet(el.getAttribute("data-open-er"));
+      });
+    });
+  }
+  function openRegisterSheet(rowId, after) {
+    var rig = activeRig(); if (!rig) return;
+    var list = registerFor(rig);
+    var row = rowId ? list.find(function (r) { return r.id === rowId; }) : null;
+    var draft = row ? JSON.parse(JSON.stringify(row)) : { id: uid(), name: "", model: "", serial: "", note: "", needsCheck: false, warrantyUntil: "" };
+    /* after runs once, however the sheet closes — Save, Take it out,
+       Close, or backdrop. It carries the setup chain onward when the
+       sheet was opened from the register offer. */
+    var finished = false;
+    function finish() { if (finished) return; finished = true; if (typeof after === "function") after(); }
+    if (typeof after === "function") {
+      sheetHost.addEventListener("click", function (e) {
+        if (finished) return;
+        if (e.target.classList && (e.target.classList.contains("sheet-backdrop") || e.target.hasAttribute("data-close"))) finish();
+      });
+    }
+    openSheet(
+      sheetHead(row ? "One thing on the rig" : "Add to the register", "What it is, its model number, its serial number, and its manual — the numbers a parts counter or a tech asks for, and the book they came from.") +
+      '<div class="field"><label for="er-name">What is it?</label><input id="er-name" value="' + esc(draft.name) + '" placeholder="e.g. Generator" /></div>' +
+      '<div class="field"><label for="er-model">Model number</label><input id="er-model" value="' + esc(draft.model || "") + '" placeholder="e.g. 1234-ABCD" /></div>' +
+      '<div class="field"><label for="er-serial">Serial number</label><input id="er-serial" value="' + esc(draft.serial || "") + '" placeholder="e.g. 987654321" /></div>' +
+      '<div class="field"><label for="er-warranty">Warranty runs out (if it has one)</label><input id="er-warranty" type="date" value="' + esc(draft.warrantyUntil || "") + '" /></div>' +
+      '<div class="field"><label for="er-note">Note</label><textarea id="er-note" placeholder="e.g. Spec letter, or where the plate is.">' + esc(draft.note || "") + '</textarea></div>' +
+      '<div class="field"><label><input type="checkbox" id="er-check" ' + (draft.needsCheck ? "checked" : "") + ' /> Double-check these numbers against the paper</label></div>' +
+      '<div class="field" id="er-manual-field"></div>' +
+      '<div class="btnrow"><button class="btn block" id="er-save" type="button">Save to the register</button></div>' +
+      (row ? '<div class="btnrow"><button class="btn ghost block" id="er-delete" type="button">Take it out</button></div>' : '')
+    );
+    wireClose(sheetHost);
+    /* The manual rides the Vault's own attachment shape (a photo or a
+       file) and its import path — same limits, same large view. */
+    function renderManualField() {
+      var field = $("#er-manual-field"); if (!field) return;
+      if (draft.manual && draft.manual.photo) {
+        field.innerHTML = '<label>The manual — photo</label><div class="thumbs"><img id="er-manual-thumb" src="' + esc(draft.manual.photo) + '" alt="Manual photo" style="cursor:pointer" /></div><div class="btnrow"><button class="btn secondary block" id="er-manual-view" type="button">View, print, or save the manual</button></div><div class="btnrow"><button class="btn ghost block" id="er-manual-remove" type="button">Take the manual out</button></div>';
+      } else if (draft.manual && draft.manual.file) {
+        var f = draft.manual.file;
+        var size = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.round(f.size / 1024) + " KB";
+        field.innerHTML = '<label>The manual — file</label><div class="row"><div style="font-size:1.6rem" aria-hidden="true">📄</div><div class="grow"><div class="title">' + esc(f.name) + '</div><div class="sub">' + esc(size) + '</div></div></div>' +
+          '<div class="btnrow"><button class="btn secondary block" id="er-manual-view" type="button">View, print, or save the manual</button></div>' +
+          '<div class="btnrow"><button class="btn ghost block" id="er-manual-remove" type="button">Take the manual out</button></div>';
+      } else {
+        field.innerHTML = '<label>The manual, if you have it</label><div class="btnrow"><button class="btn secondary block" id="er-manual-photo" type="button">📷 Add a photo of the manual</button></div>' +
+          '<div class="btnrow"><button class="btn secondary block" id="er-manual-import" type="button">⇪ Import the manual file</button></div>';
+      }
+      var add = $("#er-manual-photo");
+      if (add) add.addEventListener("click", function () {
+        requestPhoto(function (urls) {
+          if (!urls || !urls.length) return;
+          downscalePhoto(urls[0]).then(function (small) {
+            if (!storeHasRoom(small.length)) { toast("The book is nearly full — export a copy before adding more photos."); return; }
+            draft.manual = { photo: small, file: null }; renderManualField();
+          });
+        });
+      });
+      var imp = $("#er-manual-import");
+      if (imp) imp.addEventListener("click", function () {
+        vaultImportTarget = function (att) { draft.manual = att; renderManualField(); };
+        openVaultImportInput();
+      });
+      var rm = $("#er-manual-remove");
+      if (rm) rm.addEventListener("click", function () { draft.manual = null; renderManualField(); });
+      var view = $("#er-manual-view");
+      if (view) view.addEventListener("click", function () { openRegisterManual(draft.manual, draft.name || "Manual"); });
+      var th = $("#er-manual-thumb");
+      if (th) th.addEventListener("click", function () { openRegisterManual(draft.manual, draft.name || "Manual"); });
+    }
+    renderManualField();
+    $("#er-save").addEventListener("click", function () {
+      var name = $("#er-name").value.trim();
+      if (!name) { toast("Give it a name first."); return; }
+      draft.name = name; draft.model = $("#er-model").value.trim();
+      draft.serial = $("#er-serial").value.trim(); draft.note = $("#er-note").value.trim();
+      draft.warrantyUntil = $("#er-warranty").value;
+      draft.needsCheck = !!$("#er-check").checked;
+      if (!row) list.push(draft);
+      else { var i = list.findIndex(function (x) { return x.id === row.id; }); if (i >= 0) list[i] = draft; }
+      save(); closeSheet(); renderRegister(); toast("Saved — it's in the register."); finish();
+    });
+    if (row) $("#er-delete").addEventListener("click", function () {
+      if (!confirm("Take " + row.name + " out of the register?")) return;
+      rig.equipmentRegister = list.filter(function (x) { return x.id !== row.id; });
+      save(); closeSheet(); renderRegister(); finish();
+    });
+    $("#er-name").focus();
+  }
+  function importRegisterCSV(text, rig) {
+    var rows = parseCSV(text);
+    if (rows.length < 2) return { imported: 0, skipped: 0, errors: ["The file needs a header row and at least one row."] };
+    /* Header: Component (or Name), Model, Serial, Note, Check. Rows
+       above the header (a title, an export date) are skipped. */
+    function colMapFor(h) {
+      var f = String(h || "").trim().toLowerCase();
+      if (f === "component" || f === "name" || f === "item" || f === "equipment") return "name";
+      if (f === "model" || f === "model number" || f === "model no" || f === "model no.") return "model";
+      if (f === "serial" || f === "serial number" || f === "serial no" || f === "serial no.") return "serial";
+      if (f === "note" || f === "notes") return "note";
+      if (f === "check" || f === "double-check" || f === "double check" || f === "verify") return "check";
+      if (f === "warranty" || f === "warranty until" || f === "warranty runs out" || f === "warranty end" || f === "warranty ends") return "warranty";
+      return null;
+    }
+    var headerIdx = -1, colMap = null;
+    for (var hi = 0; hi < rows.length; hi++) {
+      var map = {}, found = 0;
+      rows[hi].forEach(function (h, i) {
+        var f = colMapFor(h);
+        if (f && map[f] == null) { map[f] = i; found++; }
+      });
+      if (map.name != null && found >= 2) { headerIdx = hi; colMap = map; break; }
+    }
+    if (headerIdx < 0) return { imported: 0, skipped: 0, errors: ["Couldn't find a Component column. The header needs one of: Component, Name, Item."] };
+    var list = registerFor(rig);
+    function keyOf(name, model, serial) { return (name + "|" + model + "|" + serial).toLowerCase(); }
+    var seen = {};
+    list.forEach(function (r) { seen[keyOf(r.name, r.model || "", r.serial || "")] = true; });
+    var imported = 0, skipped = 0;
+    for (var i = headerIdx + 1; i < rows.length; i++) {
+      var cells = rows[i];
+      var name = String(cells[colMap.name] || "").trim();
+      if (!name) { skipped++; continue; }
+      var model = colMap.model != null ? String(cells[colMap.model] || "").trim() : "";
+      var serial = colMap.serial != null ? String(cells[colMap.serial] || "").trim() : "";
+      var note = colMap.note != null ? String(cells[colMap.note] || "").trim() : "";
+      var warrantyUntil = colMap.warranty != null ? String(cells[colMap.warranty] || "").trim() : "";
+      var checkRaw = colMap.check != null ? String(cells[colMap.check] || "").trim().toLowerCase() : "";
+      var key = keyOf(name, model, serial);
+      if (seen[key]) { skipped++; continue; }
+      seen[key] = true;
+      list.push({ id: uid(), name: name, model: model, serial: serial, note: note, warrantyUntil: warrantyUntil, needsCheck: checkRaw === "yes" || checkRaw === "true" || checkRaw === "1" || checkRaw === "check" || checkRaw === "verify" });
+      imported++;
+    }
+    return { imported: imported, skipped: skipped, errors: [] };
   }
 
   /* ---------------- Ownership report (Pro) -------------------------------- */
@@ -5379,6 +5603,29 @@
     $("#vault-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
     $("#pw-back-btn").addEventListener("click", function () { showScreen("more"); });
     $("#pw-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
+    /* The equipment register is free core: every owner needs the
+       numbers, and it feeds the rig packs. */
+    $("#er-open-btn").addEventListener("click", function () { showScreen("er"); });
+    $("#er-add-btn").addEventListener("click", function () { openRegisterSheet(null); });
+    $("#er-back-btn").addEventListener("click", function () { showScreen("more"); });
+    $("#er-back-btn-bottom").addEventListener("click", function () { showScreen("more"); });
+    $("#er-import-btn").addEventListener("click", function () { $("#er-import-input").click(); });
+    $("#er-import-input").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var rig = activeRig(); if (!rig) return;
+        var res = importRegisterCSV(String(reader.result || ""), rig);
+        save(); renderRegister();
+        var msg = res.imported + " row" + (res.imported === 1 ? "" : "s") + " written in the register" +
+          (res.skipped ? " · " + res.skipped + " skipped" : "") +
+          (res.errors.length ? " — " + res.errors[0] : "") + ".";
+        $("#er-status").textContent = msg;
+        toast(msg);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
     $("#storage-add-btn").addEventListener("click", function () { openStorageItemSheet(null, null); });
     $("#storage-bay-btn").addEventListener("click", function () { openStorageCompartmentSheet(null); });
     $("#storage-print-btn").addEventListener("click", function () { printStorageList(); });
@@ -5527,6 +5774,7 @@
     proSubscribe: proSubscribe, proRestorePurchases: proRestorePurchases,
     proPaywallHTML: proPaywallHTML, openProPaywall: openProPaywall,
     boughtPartsFor: boughtPartsFor, pwStatus: pwStatus, renderBoughtParts: renderBoughtParts, openBoughtPartSheet: openBoughtPartSheet,
+    registerFor: registerFor, renderRegister: renderRegister, openRegisterSheet: openRegisterSheet, importRegisterCSV: importRegisterCSV,
     openPhotoLarge: openPhotoLarge,
     bugReportMailto: bugReportMailto, openBugReport: openBugReport,
     ideaMailto: ideaMailto, openIdea: openIdea,
