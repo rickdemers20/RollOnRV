@@ -8,7 +8,7 @@
 
   /* Build number — bump it on every release. It shows in More, under
      About, so a glance tells which build is on the phone. */
-  var APP_VERSION = "109";
+  var APP_VERSION = "110";
 
   /* 200 original tips for the Home 'Did you know?' card (Nov 16:
      Rick — a few hundred tips, in our own words; facts are general
@@ -1431,6 +1431,26 @@
         { name: "Finish", items: [
           { id: "szdrain", label: "Tank drained, system flushed till no chlorine smell" },
           { id: "szsoda", label: "Baking soda rinse if a chlorine taste lingers — 1 cup per 15 gal", soda: true }
+        ]}
+      ]
+    },
+    {
+      id: "tanks", name: "Clean the Holding Tanks", sub: "GEO method — Calgon + Dawn, no bleach", groups: [
+        { name: "Dump", items: [
+          { id: "tkdump", label: "Black tank dumped first, then grey — grey rinses the hose" },
+          { id: "tkvalves", label: "Valves closed" }
+        ]},
+        { name: "Black tank", items: [
+          { id: "tkmix", label: "1 cup Calgon + 1 cup Dawn (or laundry detergent) in a few gallons of warm water" },
+          { id: "tkpour", label: "Poured in through the toilet, 5–10 gallons of water added behind it" }
+        ]},
+        { name: "Grey tank", items: [
+          { id: "tkgrey", label: "1 cup Calgon dissolved in warm water down the kitchen sink" }
+        ]},
+        { name: "Slosh & Check", items: [
+          { id: "tkslosh", label: "Drive 30–60 minutes so it sloshes — or let it sit overnight if the sensors are stuck" },
+          { id: "tkdump2", label: "Dumped again, flushed till the water runs clear" },
+          { id: "tksensors", label: "Sensor reading checked — still wrong after two cleanings means wiring, not dirt" }
         ]}
       ]
     },

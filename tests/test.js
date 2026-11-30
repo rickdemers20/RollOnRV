@@ -567,6 +567,10 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   R.printChecklistRun(sanitize, { checks: {} }, rig);
   ps = doc.querySelector("#print-sheet").innerHTML;
   check("print sheet shows the rig's own dose", ps.includes("1¼ cups bleach") && ps.includes("5 cups baking soda"));
+  const tanks = R.CHECKLISTS.find((c) => c.id === "tanks");
+  check("tank list exists with all 8 steps", !!tanks && tanks.groups.reduce((n, g) => n + g.items.length, 0) === 8);
+  check("tank list names the GEO mix", !!tanks && tanks.groups.some((g) => g.items.some((i) => i.label.includes("1 cup Calgon"))));
+  check("tank list says no bleach", !!tanks && tanks.sub.includes("no bleach"));
   rig.freshGal = null; R.save();
   const oneTime = R.newTask({ rigId: rig.id, title: "Test one-time job", category: "Other" });
   R.store().tasks.push(oneTime); R.save();
@@ -801,7 +805,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   /* ---- 27. the build number shows in More ---- */
   console.log("== 27. build number ==");
   R.showScreen("more"); await sleep(20);
-  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 109"));
+  check("More shows which build is on the phone", doc.querySelector("#about-version").textContent.includes("build 110"));
   check("About carries the copyright line", doc.querySelector("#screen-more").textContent.includes("© 2026 Rick Demers"));
 
   /* ---- 28. the "Your own items" heading is yours too ---- */
@@ -3041,13 +3045,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   var bugBtn94 = doc.querySelector("#bug-report-btn");
   check("More has the Report a bug pill", !!bugBtn94);
   check("the pill shows no email address", bugBtn94.textContent.indexOf("@") === -1 && bugBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 109") !== -1);
+  check("the mail link carries the build number", decodeURIComponent(R.bugReportMailto()).indexOf("build 110") !== -1);
   check("the mail link is a mailto", R.bugReportMailto().indexOf("mailto:") === 0);
   // Same pill for ideas, Rick's follow-up the same minute.
   var ideaBtn94 = doc.querySelector("#idea-btn");
   check("More has the Share an idea pill", !!ideaBtn94);
   check("the idea pill shows no email address", ideaBtn94.textContent.indexOf("@") === -1 && ideaBtn94.textContent.toLowerCase().indexOf("rick") === -1);
-  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 109") !== -1);
+  check("the idea mail link carries the build number", decodeURIComponent(R.ideaMailto()).indexOf("build 110") !== -1);
   check("the idea mail link is a mailto", R.ideaMailto().indexOf("mailto:") === 0);
 
   console.log("\n" + pass + " passed, " + fail + " failed");
